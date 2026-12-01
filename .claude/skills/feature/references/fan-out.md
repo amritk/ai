@@ -42,7 +42,7 @@ For each slice, in this order:
 | `prompt` | the worker brief below, fully rendered — workers start with no context |
 | `append_system_prompt` | the standing rules below, fully rendered for this slice |
 | `outcome_branch` | `feature/<slug>/<stage-id>` — the lead assigns the branch, never the worker |
-| `title` | `feature/<slug>: <stage-id>` — this is how the row is identified in `ListAgents` |
+| `title` | `{tag} ↳ <stage-id> · <stage title>` (SKILL **Session titles**) — the tag groups it with its lead in the session list, and the stage id is how the row is identified in `ListAgents`. A respawn takes the same title |
 | `tags` | `["feature:<slug>", "feature-slice:<stage-id>"]` |
 | `permission_mode` | never `plan` — an unattended worker will block forever at the approval prompt. Use the least permissive mode that still lets it push and open a PR unprompted |
 | `environment_id` | omit to inherit the lead's environment, which is almost always right |
