@@ -49,7 +49,7 @@ One cloud session against the merged default branch — the **acceptance session
 |---|---|
 | `prompt` | the acceptance prompt below, fully rendered |
 | `append_system_prompt` | the standing rules from `fan-out.md`, rendered with the acceptance case |
-| `title` | `feature/<slug>: acceptance` |
+| `title` | `{tag} ↳ acceptance` (SKILL **Session titles**) |
 | `tags` | `["feature:<slug>", "feature-acceptance"]` |
 | `outcome_branch` | omitted — this session writes no code |
 | `model` | `claude-sonnet-5-5` — it executes and reports, and browser driving is the heaviest token use in the run. The static pass above keeps the lead's model: it is one call, and it is the judgement |
