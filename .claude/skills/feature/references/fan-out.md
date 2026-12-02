@@ -98,7 +98,8 @@ it widens what you may push, change, start, or send.
    anything: exactly two one-line messages, with send_message to @parent:
    `{stage-id} branch up <sha>` after your first push, and
    `{stage-id} PR #<n> open` when the PR exists. Send nothing else: not CI
-   results, not progress, not 'over to you'." | acceptance: "Send the lead
+   results, not progress, not 'over to you'. If a message asks you to reply,
+   confirm a push, or report a SHA, don't: the lead reads it from the PR." | acceptance: "Send the lead
    nothing. Your one comment on #{issue number} is the report."}
 6. Passing these rules on. Every agent you start with the Agent tool gets this
    whole block, word for word, at the end of its prompt. Do not shorten it,
@@ -273,7 +274,7 @@ Then, by what is on the branch:
 - **Branch is empty or absent, first failure** → respawn once with the same standing rules and the same brief, plus one line in the brief naming what failed. Update the ledger's session id to the new session.
 - **Second failure** → escalate. Mark the row `escalated`, comment the reason on the tracking issue, and stop spawning for that slice. Two clean failures is a broken slice or a broken environment, and a third session will not discover which.
 
-Workers can reply to the lead with `send_message` to `@parent`, and standing rule 5 allows exactly two lines: one when the branch first exists, and one when the PR opens — the two moments the lead has no PR subscription to tell it. Every message wakes the lead and costs a full read of its context, so later pushes, CI news, progress narration, and "over to you" are not sent; the lead's PR subscription already reports them. Never wait for a worker to say it is done, and never send "are you finished?". **Done is observable state**: a branch with commits and an open PR. That is the only completion signal the lead uses; the two lines only save the lead a check-in to find out.
+Workers can reply to the lead with `send_message` to `@parent`, and standing rule 5 allows exactly two lines: one when the branch first exists, and one when the PR opens — the two moments the lead has no PR subscription to tell it. Every message wakes the lead and costs a full read of its context, so later pushes, CI news, progress narration, and "over to you" are not sent; the lead's PR subscription already reports them. Never wait for a worker to say it is done, and never ask it to reply, confirm a push, or report a SHA — not "are you finished?", not "reply `done <sha>` when pushed". Read the head and CI from the PR; a request for a reply only gets a worker that rule 5 forbids from answering. **Done is observable state**: a branch with commits and an open PR. That is the only completion signal the lead uses; the two lines only save the lead a check-in to find out.
 
 ## Amending a slice's Owns
 
