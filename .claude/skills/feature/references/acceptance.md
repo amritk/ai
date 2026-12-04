@@ -92,7 +92,7 @@ The dynamic pass runs as a session rather than in the lead because it needs a ch
 ## Verdicts
 
 - **Every criterion MET and the QA verdict is SHIP** → the run succeeded. That sentence is worth something now, which is the point of the phase.
-- **Anything NOT MET or PARTIAL, or a QA failure** → **escalate** (`merge-gate.md`). File one follow-up issue naming the criterion, the evidence, and the PR that was supposed to satisfy it; link it from the tracking issue; leave the tracking issue open; notify.
+- **Anything NOT MET or PARTIAL, or a QA failure** → **escalate** (`merge-gate.md`). File one follow-up issue per criterion naming it, the evidence, and the PR that was supposed to satisfy it, labelled `follow-up` and `needs-decision` with a decision request whose options include accepting it as is (`close-out.md` → **Follow-up issues**); link it from the tracking issue; leave the tracking issue open; notify.
 
 Do not revert, do not open a repair slice, do not re-plan. The code is on the default branch and passed every gate that was agreed in advance; whether an unmet criterion is a bug, a misread requirement, or acceptable is the decision a human is owed. An acceptance failure after a clean merge is not a contradiction — the gates prove the diff was sound, acceptance proves whether it was the right diff, and a run that can only ever conclude the first thing is not worth automating.
 

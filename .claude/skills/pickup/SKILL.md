@@ -46,6 +46,7 @@ Agents read these, so their meaning is fixed:
 | `needs-decision` | a parent or stage | waits on the owner; `/decide` asks them. No agent builds it |
 | `deferred` | a parent or stage | wanted, not scheduled. No agent builds it |
 | `in-progress` | a parent or stage | an agent or a `/feature` run has claimed it |
+| `follow-up` | an issue a `/feature` run filed at close-out | work or a question the run left behind. Not a plan and never `ready`: no agent builds it until the owner answers it in `/decide` or runs `/feature #N` on it, which plans it and asks for sign-off |
 
 A parent with none of `ready`, `needs-decision` and `deferred` is backlog. It is planned but not yet signed off, and `/decide` offers it for sign-off. A stage with neither `needs-decision` nor `deferred` may be built once its parent is `ready`.
 
