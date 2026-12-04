@@ -54,6 +54,7 @@ Title `Feature: <slug>`, label `feature-run`, body:
 - 2026-09-15T10:41Z #41 round 1 — 3 confirmed, sent to worker
 - 2026-09-15T11:15Z #41 converged after round 2, merged
 - 2026-09-15T16:40Z follow-up #57 criterion-2
+- 2026-09-15T16:40Z asked #57
 - 2026-09-15T16:44Z closed out
 ```
 
@@ -101,7 +102,7 @@ Every action the lead takes is guarded by a check that it has not already happen
 | notify a human | that escalation not already in the log as notified |
 | file a follow-up issue | its key not logged, and no `follow-up` issue, open or closed, carries its `<!-- feature-follow-up: <slug>/<key> -->` marker from the account the run writes as; logged as `follow-up #N <key>` |
 | post the report comment | no comment on the issue opens with `<!-- session-report -->` from that account; an existing one is edited in place |
-| archive the lead | `closed out` is in the log, `--keep-lead` is not in `flags:`, and the final comment, the report comment (unless `--no-report`) and every logged follow-up exist |
+| archive the lead | `closed out` is in the log, `--keep-lead` is not in `flags:`, no issue logged `asked #N` still carries `needs-decision`, and the final comment, the report comment (unless `--no-report`) and every logged follow-up exist |
 
 This is what makes a duplicate event harmless and a resumed run indistinguishable from an uninterrupted one. Anchor review rounds to the **head SHA**, not just the round counter — a worker that pushed twice between wakes has changed the thing you reviewed, and a batch written against the old head is noise.
 

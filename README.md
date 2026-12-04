@@ -35,7 +35,7 @@ flowchart TD
         accept["<b>Acceptance</b>, once every stage is done<br/>criteria checked against the merged code,<br/>/qa in a browser where there is a UI"]
     end
 
-    accept --> close["<b>Close-out</b><br/>report on the tracking issue; parent closed if everything passed,<br/>follow-up issues for what did not; lead archived"]
+    accept --> close["<b>Close-out</b><br/>report on the tracking issue; parent closed if everything passed,<br/>follow-up issues for what did not; lead archived<br/>once its questions are answered"]
     close --> you(["<b>You</b><br/>pick merges, answer what is left"])
 ```
 
@@ -43,7 +43,7 @@ flowchart TD
 2. **File.** In a repo that tracks plans as issues, `/plan` finishes by asking you the plan's open decisions, then runs `/plan-issues`. That files one parent issue and one sub-issue per stage, queues the parent under the Roadmap issue, and opens a PR with the plan file for you to merge. The parent is labelled `ready` once you sign it off; a plan or stage with open questions is `needs-decision`, and one you have not signed off yet is backlog. `/decide` works through both later.
 3. **Build.** `/feature --next` picks up the next `ready` parent (`/feature #N` builds a chosen one, asking for sign-off first if it needs it). A lead session gives each stage the files it owns and the acceptance criteria to meet, then starts one cloud session per stage. Each writes its stage on its own branch and opens a pull request. (`/pickup` lets one session, or a person, work a single stage by hand instead.)
 4. **Review and merge.** A PR gets a review round when it opens and again after each push that answers blocking findings, up to three rounds. Fresh agents run each round: one finds problems, another tries to disprove each one, and only what survives goes back to the author. A person's change request goes back to the author too; a person's question or hold stops the merge and comes to you; a review bot's comment is checked by a verifier first. A PR merges only when the review is clean, CI is green, nobody has an open request or hold, it stayed inside its stage's files, the stages it depends on have merged, and GitHub says it can merge. A PR that touches CI, dependencies, security code or the agents' own files waits for you instead, as does one still failing after its last round.
-5. **Accept and report.** Once every stage has merged or escalated, the result is checked against the acceptance criteria: by reading the merged code, and by running it in a browser with `/qa` when there is something to drive. A clean run closes the parent issue. Anything unmet or escalated leaves it open. Whatever is left becomes a `follow-up` issue, never `ready`, and one that needs your answer is labelled `needs-decision` so `/decide` asks it. The run report goes on the tracking issue as a comment, and the lead session archives itself, so the issues are the whole record.
+5. **Accept and report.** Once every stage has merged or escalated, the result is checked against the acceptance criteria: by reading the merged code, and by running it in a browser with `/qa` when there is something to drive. A clean run closes the parent issue. Anything unmet or escalated leaves it open. Whatever is left becomes a `follow-up` issue, never `ready`, and one that needs your answer is labelled `needs-decision` so `/decide` asks it. The run report goes on the tracking issue as a comment, and the lead session archives itself once nothing it asked you is still open, so the issues are the whole record.
 
 ## Using them
 
