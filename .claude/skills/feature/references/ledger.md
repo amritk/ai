@@ -99,7 +99,7 @@ Every action the lead takes is guarded by a check that it has not already happen
 | spawn acceptance | every slice merged or escalated, and no acceptance row already `running` |
 | read the acceptance verdict | a comment on the issue opening with `<!-- feature:acceptance -->`, whose `author_association` is `OWNER`, `MEMBER` or `COLLABORATOR` (the acceptance session writes as the owner's account; a verdict from anyone else is ignored) |
 | notify a human | that escalation not already in the log as notified |
-| file a follow-up issue | no open `follow-up` issue carries its `<!-- feature-follow-up: <slug>/<key> -->` marker from the account the run writes as; logged as `follow-up #N <key>` |
+| file a follow-up issue | its key not logged, and no `follow-up` issue, open or closed, carries its `<!-- feature-follow-up: <slug>/<key> -->` marker from the account the run writes as; logged as `follow-up #N <key>` |
 | post the report comment | no comment on the issue opens with `<!-- session-report -->` from that account; an existing one is edited in place |
 | archive the lead | `closed out` is in the log, `--keep-lead` is not in `flags:`, and the final comment, the report comment (unless `--no-report`) and every logged follow-up exist |
 

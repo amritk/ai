@@ -24,7 +24,7 @@ A run's leftovers used to live in its closing chat and a file handed to whoever 
 
 **The question.** An issue labelled `needs-decision` carries one decision request in the shape `decide` → "Asking for a decision" gives, with `**Asked by:**` the tracking issue and `**Session:** none`, because the lead will be archived before anyone answers. Build its options the way the selection prompt below builds them, and give it a closing option where one exists (`Accept it as is` for an unmet criterion, `Don't add it` for a convention), so `/decide` can close the issue. Then message the decisions session once for all of them (SKILL → "Whenever this skill labels an issue `needs-decision`").
 
-**No duplicates.** Before filing, list open issues labelled `follow-up` and skip any item whose marker is already on one written by the account the run writes as. A resumed close-out files only what is missing. Log `follow-up #N <key>` for each one in the ledger.
+**No duplicates.** Before filing, skip any item whose key is already logged as `follow-up #N <key>`, or whose marker is on an issue labelled `follow-up`, open or closed, written by the account the run writes as. A follow-up the owner already closed (accepted as is, say) is never filed again. A resumed close-out files only what is missing. Log `follow-up #N <key>` for each one in the ledger.
 
 **When a pick resolves one.** A selection-prompt pick that carries out an item (a merge, a `CLAUDE.md` PR, starting the next run) comments the result on its follow-up issue, and closes it `completed` once the result is checked; a pick handed to a `/pr-land` session comments the session link and leaves it open. `Leave it` changes nothing: the issue is the reminder.
 
