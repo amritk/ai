@@ -16,6 +16,7 @@ Write tests that are clear, maintainable, and thorough. Optimize for readability
 - Minimize mocking; prefer refactoring toward pure functions.
 - For Vue components, assert behavior — not DOM structure or Tailwind classes.
 - Playwright is for limited end-to-end testing only (`/playwright/test/`, `*.spec.ts`); do not run the e2e suites unless explicitly asked.
+- A test you have never seen fail proves nothing. Watch each new test fail once, for the right reason (see [See it fail once](#see-it-fail-once)).
 
 ## Running tests
 
@@ -102,6 +103,26 @@ Reach for one when the code has a rule you can state without naming an input:
 Use `fast-check` in TypeScript (`fc.assert(fc.property(fc.string(), (s) => ...))` inside an ordinary `it`), Hypothesis in Python, `proptest` in Rust. Use the library only when the repo already depends on it. Adding one is a dependency change: say so in the PR rather than slipping it in. When a property test fails, pin the shrunk counterexample it prints as an ordinary example test too, so the case stays covered even if the generator changes.
 
 Keep example tests for the cases that document behaviour. A property test sits next to them; it does not replace them.
+
+## See it fail once
+
+A test that has only ever passed may test nothing: it can assert on a mock, miss the branch it was written for, or check a value that is right for any input. Before you trust a new test, watch it fail once.
+
+- **Regression test**: write it before the fix and run it. It has to fail.
+- **Test for code that already works**: break the code on purpose for one run. Flip a comparison, drop a field from the result, round the other way, or remove a guard. Run the test, watch it fail, then restore the code. Restore with an undo edit or `git checkout -- <file>` on a file that has no other uncommitted changes. Never use `git stash` here: it also takes the user's staged and uncommitted work.
+- **The failure has to name the defect.** A failure from an import error, a typo or a missing fixture does not count. Read the message: it should be the assertion you wrote, failing on the value the defect produces.
+- **Still green with the defect in?** Then the test does not cover that code. Fix the test, not the defect.
+
+One deliberate break per test is enough. You do not need to try every possible defect.
+
+## Where defects slip past
+
+When someone planted 92 single-edit bugs in code that had passing checks, the 7 that survived fell into the first three gaps below. The fourth item catches what the others miss. Check all four when you write tests for logic (rules, money, limits, state changes, parsers).
+
+- **Try the values that break limits.** A bug in a limit check survives when no test sends a value near it. For each numeric input, try zero, a negative, a fraction, and a value just past each limit, alongside the good values. For strings and lists, try empty and one past the maximum length.
+- **Assert every field the call changes.** When a function returns or updates several fields, a test that checks only the one it cares about lets a wrong value in another field through. For each field the call changes, assert it, or assert that it stayed the same.
+- **Say how a refusal fails.** Code can refuse bad input by throwing, or by returning the input unchanged. A test that checks only "the bad value did not get in" passes when the code silently does nothing, too. Assert the refusal the code promises: `expect(() => apply(x)).toThrow(...)` for a throw, or `expect(apply(state, x)).toEqual(state)` for an unchanged result.
+- **Keep a few whole-result tests.** Field-by-field assertions only check the fields someone thought of. A few tests that compare the entire result with a literal (`toEqual({ ... })`) catch a field nobody thought to check.
 
 ## Style and best practices
 

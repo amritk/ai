@@ -72,10 +72,11 @@ If the first hypothesis fails, form the next one from what the failed test showe
 
 ## Phase 5: Prove it
 
-1. Run the reproduction from Phase 1: it must pass now. Then make it fail once more by reverting the fix (or reasoning precisely about why it cannot), so the test is known to detect the defect.
-2. Keep the reproduction as a regression test next to the code, named for the behaviour, not the ticket.
-3. Run the touched package's scoped unit tests and type check through the repo's task runner from the repository root. Skip whole-repo runs and e2e suites unless the failure was only ever visible there.
-4. Remove temporary logging, scratch files, and any `.only` / `.skip` left from narrowing.
+1. Run the reproduction from Phase 1: it must pass now. Then make it fail once more by undoing the fix for one run (an undo edit, never `git stash`, which also takes the user's other uncommitted work). The failure has to be the same assertion failing on the same wrong value as in Phase 1, not an import error or a typo. If it stays green with the fix undone, the test does not detect the defect: fix the test. Then restore the fix.
+2. Check the test against the `tests` skill's "Where defects slip past" list. If the bug was at a limit, add zero, negative and just-past-the-limit inputs. If the bug was a refusal, assert how it refuses (throws, or returns the input unchanged). If the call changes several fields, assert each one.
+3. Keep the reproduction as a regression test next to the code, named for the behaviour, not the ticket.
+4. Run the touched package's scoped unit tests and type check through the repo's task runner from the repository root. Skip whole-repo runs and e2e suites unless the failure was only ever visible there.
+5. Remove temporary logging, scratch files, and any `.only` / `.skip` left from narrowing.
 
 ## Flaky tests
 
