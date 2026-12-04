@@ -23,7 +23,8 @@ Title `Feature: <slug>`, label `feature-run`, body:
 - repo: {owner/repo}
 - base: {default branch} @ {base SHA}
 - plan: `feature/{slug}/plan` → `.claude/plans/{slug}.plan.md`
-- flags: max-slices {N}, max-rounds {N}, {--no-merge if set}, {--next if set}
+- flags: max-slices {N}, max-rounds {N}, {--no-merge if set}, {--next if set}, {--keep-lead if set}
+- follow-up: #{N} the run was started from (`/feature #N` on a `follow-up` issue), or "no"
 - verification: test `{cmd}` · coverage `{cmd}` · lint `{cmd}` · types `{cmd}`
 - required checks: {every check name that must conclude success at a PR's head, e.g. `test (shard 1..8)`, `lint`, `nish-cmp`}
 - ci → local: `{job}` → `{cmd}` · … 
@@ -52,6 +53,9 @@ Title `Feature: <slug>`, label `feature-run`, body:
 - 2026-09-15T10:02Z spawned api-types, api-client
 - 2026-09-15T10:41Z #41 round 1 — 3 confirmed, sent to worker
 - 2026-09-15T11:15Z #41 converged after round 2, merged
+- 2026-09-15T16:40Z follow-up #57 criterion-2
+- 2026-09-15T16:40Z asked #57
+- 2026-09-15T16:44Z closed out
 ```
 
 **Rounds**: `{rounds run}/{max-rounds}`, then `+1` once the extra round is granted, then `+f{n}` for the feedback rounds a person started (they sit outside the budget, `review-loop.md` step 0), then the confirmed blocking count of each budgeted round in order. The extra-round rule compares budgeted rounds only. The counts are what the extra-round rule compares (`review-loop.md`, **Stop rules**), so they live here rather than in the lead's memory.
@@ -96,6 +100,9 @@ Every action the lead takes is guarded by a check that it has not already happen
 | spawn acceptance | every slice merged or escalated, and no acceptance row already `running` |
 | read the acceptance verdict | a comment on the issue opening with `<!-- feature:acceptance -->`, whose `author_association` is `OWNER`, `MEMBER` or `COLLABORATOR` (the acceptance session writes as the owner's account; a verdict from anyone else is ignored) |
 | notify a human | that escalation not already in the log as notified |
+| file a follow-up issue | its key not logged, and no `follow-up` issue, open or closed, carries its `<!-- feature-follow-up: <slug>/<key> -->` marker from the account the run writes as; logged as `follow-up #N <key>` |
+| post the report comment | no comment on the issue opens with `<!-- session-report -->` from that account; an existing one is edited in place |
+| archive the lead | `closed out` is in the log, `--keep-lead` is not in `flags:`, no issue logged `asked #N` still carries `needs-decision`, and the final comment, the report comment (unless `--no-report`) and every logged follow-up exist |
 
 This is what makes a duplicate event harmless and a resumed run indistinguishable from an uninterrupted one. Anchor review rounds to the **head SHA**, not just the round counter — a worker that pushed twice between wakes has changed the thing you reviewed, and a batch written against the old head is noise.
 

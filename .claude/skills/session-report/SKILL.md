@@ -1,7 +1,7 @@
 ---
 name: session-report
 description: Publish what was done in this session as a linked Claude artifact — a run report the person who was not watching, or the PR reviewer, can read once: what was asked, what changed, what was verified, what was found and fixed, and what still needs a human. Use for "/session-report", "write up what you did", "publish a report", "send me a summary I can share", when handing work over, and at the end of /plan-execute and /feature. Reads the session's own record and git; never invents progress.
-argument-hint: "[title] [--for <plan path | pr number | branch>] [--no-publish]"
+argument-hint: "[title] [--for <plan path | pr number | branch>] [--issue <owner/repo#N>] [--no-publish]"
 allowed-tools:
   - Read
   - Grep
@@ -19,18 +19,21 @@ allowed-tools:
   - Bash(gh pr list:*)
   - mcp__github__list_pull_requests
   - mcp__github__add_issue_comment
+  - mcp__github__update_issue_comment
+  - mcp__github__issue_read
 ---
 
 # session-report
 
 Turn the work this session did into one page with a link. The reader was not here: they are picking the work up, reviewing it, or deciding whether it is done. The page has to let them do that without the transcript.
 
-Invoke with `/session-report [title] [--for <what>] [--no-publish]`.
+Invoke with `/session-report [title] [--for <what>] [--issue <owner/repo#N>] [--no-publish]`.
 
 **Arguments** (from `$ARGUMENTS`):
 
 - Free text: the report's title. Default: the plan name, the PR title, or the branch name, in that order of availability.
 - `--for <plan path | pr number | branch>`: what the report is about, when it is not obvious from the session. A plan path pulls in the plan's todos and verification; a PR number pulls in its title and links; a branch sets the diff scope.
+- `--issue <owner/repo#N>`: also put the whole report on that issue as one markdown comment (Phase 3, **On an issue**), so it can be found from the issue long after the session and its file are gone. `/feature` passes its tracking issue.
 - `--no-publish`: write the HTML file and hand it over instead of publishing. The default is to publish; a report nobody can link to is a transcript.
 
 **Facts only.** Every line on the page is something the reader can check against the branch, the plan file, or a command's output. Write from the ledgers, plan statuses, test output, and `git` — not from memory of what you meant to do. If something was not verified, the page says so. If nothing changed, the page says that too, rather than being padded.
@@ -71,6 +74,8 @@ Write the file to the scratchpad, never into the repo.
 
 ## Phase 3: Publish
 
+**On an issue**, with `--issue`, first and before any publish: post the report as one markdown comment on that issue. It needs no prompt, so it lands even when the publish below waits on one or is declined. The page's sections, in the same order and with the same facts, as GitHub markdown: the header as a heading plus one outcome line, the at-a-glance numbers as one line, tables for verification, the ledger and files changed, and "Needs a human call" as a checklist. Every finding, refuted ones included, goes inside a `<details>` block per loop or per PR, so the comment opens short. The first line is `<!-- session-report -->`; the header line after the title names where the page is (the artifact URL once published, or the file name) and is edited in once Phase 3 knows it. GitHub caps a comment at 65,536 characters: if the report is longer, keep the header, the at-a-glance row, "Needs a human call" and verification whole, and shorten the longest tables to their first rows with a line saying how many rows were cut and where the full page is. Re-running in the same session, or on an issue that already holds a `<!-- session-report -->` comment written by this account, edits that comment (`update_issue_comment`) instead of adding another. The comment follows the attribution rule below.
+
 Publish with the Artifact tool: favicon `📋`, description "Run report for {title} on {branch}: what changed, what was verified, findings and fixes, and what needs a human." Keep the same file path when re-running in one session so the URL is stable.
 
 The report is a Claude artifact with a link, not a file: this phase is not done until the tool has returned a URL. Only where the Artifact tool is genuinely absent from the session, `--no-publish` was passed, or the user declined the publish, hand the HTML file to the user (`SendUserFile` where the session has it) and say so. A declined publish is an answer: do not ask again in the same session.
@@ -88,7 +93,7 @@ Do not comment on a PR you did not open or drive unless the user asked for the l
 
 ## Phase 4: Terminal line
 
-One line: the URL, and the at-a-glance numbers after it. The page is the report; do not restate it in chat.
+One line: the URL (and the issue comment's, with `--issue`), and the at-a-glance numbers after it. The page is the report; do not restate it in chat.
 
 ---
 
