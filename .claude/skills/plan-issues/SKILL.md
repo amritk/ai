@@ -48,7 +48,7 @@ These are optional fields on top of the `plan` skill's staged schema. The script
 roadmap: docs/roadmap/wp49.md   # a human-facing page, linked from the parent
 spec: docs/wp49.md              # the design note, linked from the parent
 priority: 10                    # Roadmap order; a plan with neither priority nor issue is not filed
-labels: [ready]                 # parent: ready | needs-decision | deferred
+labels: [deferred]              # parent: needs-decision | deferred; new plans leave it off (backlog)
 issue: 1900                     # written by this skill
 stages:
   - id: s6-gate
@@ -58,7 +58,9 @@ stages:
     labels: [needs-decision]    # needs-decision | deferred
 ```
 
-Each stage's body section (`## <stage title>`) is copied into its sub-issue, so write it to stand alone. A stage that needs a decision has a `### Decision needed` subsection with the question, the options and a recommendation. `/decide` reads it.
+Each stage's body section (`## <stage title>`) is copied into its sub-issue, so write it to stand alone. A stage that needs a decision has a `### Decision needed` subsection with the question, the options and a recommendation. It is asked when the plan is picked up and approved (`pickup` → "Approving a backlog plan"), and `/decide` reads it once the stage is labelled `needs-decision`.
+
+A plan is filed as backlog: leave `ready` off. `ready` is added on GitHub when the owner approves the plan at pickup, so a plan file never carries it. The script still accepts `ready` for plans written before this rule.
 
 ## Procedure
 
