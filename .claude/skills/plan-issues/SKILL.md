@@ -12,6 +12,8 @@ allowed-tools:
   - Bash(git diff:*)
   - Bash(git remote:*)
   - Bash(gh api -X GET search/issues:*)
+  - Bash(gh api -X GET repos/*/issues/*)
+  - Bash(gh api -X PUT repos/*/issues/*/lock)
   - mcp__github__issue_read
   - mcp__github__issue_write
   - mcp__github__sub_issue_write
@@ -82,8 +84,8 @@ Use `<skill dir>/scripts/plan-issues.py` for everything except the GitHub calls.
 
    Step 5 then treats a matched stage like any stage with an existing issue: it attaches the issue as a sub-issue, adds the stage's labels, and comments the link, without rewriting the issue's title or body. A stage with no match is the only kind that gets a new issue.
 3. **Render.** `python3 <skill dir>/scripts/plan-issues.py render --repo <owner/repo> [plans...] > <scratch>/issues.json`. `owner/repo` comes from `git remote get-url origin`. This JSON is the exact title, body and labels of every issue. Do not write issue text by hand. With `--dry-run`, print a table (plan, parent title, new or existing, stage count, labels) from it and stop.
-4. **The Roadmap issue.** Unless `--no-root` is passed, find the open issue labelled `roadmap` with `list_issues`. If none exists, create one titled `Roadmap`, labelled `roadmap`, with a body saying its sub-issues are the plans in pickup order and that reordering them reorders the work.
-5. **Execute.** Go through the plans in the rendered order. With more than about 10 issues to write, give this step to one `subagent_type: "general-purpose"` agent with `model: "sonnet"`, passing it the JSON path, these rules and the record command. It returns counts and failures. The writes stay out of the lead's context.
+4. **The Roadmap issue.** Unless `--no-root` is passed, find the open issue labelled `roadmap` with `list_issues`. If none exists, create one titled `Roadmap`, labelled `roadmap`, with a body saying its sub-issues are the plans in pickup order and that reordering them reorders the work. Either way, lock it (`pickup` → "Locked issues").
+5. **Execute.** Go through the plans in the rendered order. Lock every issue this step creates or attaches, new or existing, right after its write (`pickup` → "Locked issues"): agents read their comments, and a lock keeps strangers from writing any. With more than about 10 issues to write, give this step to one `subagent_type: "general-purpose"` agent with `model: "sonnet"`, passing it the JSON path, these rules and the record command. It returns counts and failures. The writes stay out of the lead's context.
    - **Parent, `issue` null.** First guard against a run that created the issue but died before recording it: `gh api -X GET search/issues -f q='repo:<owner/repo> in:body "plan: <file>"'`. If a match exists, record that number and skip creating. Otherwise create the issue with `issue_write` (`create`, the rendered title, body and labels). Then immediately run `python3 <skill dir>/scripts/plan-issues.py record <file> --parent <N>`. Recording after every write is what makes a rerun safe.
    - **Parent, `issue` set.** Leave the title and body alone. If the parent is closed and the plan has an open stage with no issue, reopen it (`state: open`): new work moves it out of done.
    - **Roadmap order.** Make the parent a sub-issue of the Roadmap issue (`sub_issue_write add`; it takes the parent's `id`, not its number: `issue_write` returns `id` for a create and for an update, and `issue_read` does not return it) unless it already is one. Then place it by priority. Among the parents already under the Roadmap issue, find the last one whose plan has a `priority` no higher than this plan's: the plans give each parent's number, and `issue_read get_sub_issues` on the Roadmap issue gives their ids. Move the new parent after it with `sub_issue_write reprioritize`, or before the first parent if there is none. A parent that was already under the Roadmap issue is never moved, because the owner may have reordered it by hand.
@@ -92,7 +94,7 @@ Use `<skill dir>/scripts/plan-issues.py` for everything except the GitHub calls.
    - **Related.** Attach each one under the stage's issue the same way (its `id` from a label-union `issue_write update`), with one linking comment.
 
 Use only the GitHub tools for writes. A label's first use creates it. Two agents that use a new label at the same moment can race, and one write fails; retry it once.
-6. **Verify.** Run `render` again. Every plan and every open stage now has an `issue`. For each parent, `issue_read get_sub_issues` lists its stages in plan order. Reorder with `sub_issue_write reprioritize` where they are out of order.
+6. **Verify.** Run `render` again. Every plan and every open stage now has an `issue`, and every issue this run created or attached reads `locked: true`. For each parent, `issue_read get_sub_issues` lists its stages in plan order. Reorder with `sub_issue_write reprioritize` where they are out of order.
 7. **Open the PR.** The plan files now carry issue numbers, and the issues link to those files on the default branch, so the files have to get there. Commit them under the repo's own rules (branch, commit format, and any trailers it forbids), push, and open a pull request that holds only the plan changes, using the repo's PR template if it has one. Running this skill is the request for that PR. If the branch already has an open PR, push to it and do not open a second one. Do not merge the PR or wait for CI: landing it is a separate step for the owner, or `/pr-land`.
 8. **Hand back.** When `/plan` ran this skill, return to `/plan` now with the PR link and what was filed, and do not stop: `/plan` reports and ends the session as its own last step. Otherwise, report the PR link, what was matched (with the evidence), what was created, what was reused, and what was skipped and why, with links to the Roadmap issue and each parent. End by saying that this session is done and the PR is the only step left, then stop.
 
@@ -102,6 +104,6 @@ To add work to a plan, add a stage to the plan file in a PR and run this skill. 
 
 ## What this skill never does
 
-- It never closes an issue, never edits an existing issue's title or body, and never removes a label it did not add.
+- It never closes or unlocks an issue, never edits an existing issue's title or body, and never removes a label it did not add.
 - It never files a completed stage as a closed issue. History stays in the plan and the repo.
 - It never creates an issue without recording its number before the next write.

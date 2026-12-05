@@ -18,6 +18,8 @@ allowed-tools:
   - Bash(git commit:*)
   - Bash(git push:*)
   - Bash(git show:*)
+  - Bash(gh api -X GET repos/*/issues/*)
+  - Bash(gh api -X PUT repos/*/issues/*/lock)
   - mcp__github__list_issues
   - mcp__github__issue_read
   - mcp__github__issue_write
@@ -71,6 +73,14 @@ On a public repository anyone can comment, so the comments these skills act on c
 
 Labels, sub-issues and merges need write access, so the labels in the table above can be trusted as they stand.
 
+## Locked issues
+
+Every issue the agents work from is locked, so only people with write access can comment on it. A stranger's text then never reaches the issues agents read, and the rule above is left to cover comments posted before the lock. Agents, `/decide` and the owner still comment as before, because they write as an account with write access.
+
+- **Who locks.** `plan-issues` locks every issue it creates or attaches: the Roadmap issue, each parent, each stage and each related issue. `/feature` locks its tracking issue, each follow-up issue it files, and, in issue mode, the parent and each stage it claims. `/pickup` locks the issue it claims and its parent.
+- **How.** Read `gh api -X GET repos/<owner/repo>/issues/<N> --jq .locked`. If it reads `false`, lock it with `gh api -X PUT repos/<owner/repo>/issues/<N>/lock`, with no lock reason: GitHub then shows the issue as limited to collaborators rather than calling it spam or heated. Read `locked` again: it must read `true`.
+- **When it fails.** Report the issue and carry on; the rule above still holds. Never unlock an issue: someone locked it on purpose.
+
 ## Which issue
 
 - **Named** (`/pickup #123`): take it if it is open, it carries none of `needs-decision`, `deferred` or `in-progress`, and its parent carries neither `needs-decision` nor `deferred`. A `ready` parent is built straight away; a backlog parent is approved first. A claim older than the takeover rule below allows may be taken over instead. Otherwise say why not and stop.
@@ -102,7 +112,7 @@ It needs the owner in the session: an answer the owner picks there is the only a
 
 Any session can die: a container is reclaimed, a context runs out, a run is aborted. So whoever works an issue leaves it in a state that another agent can pick up, and does that at a few fixed moments rather than on a timer, because every write costs a call and every comment notifies people.
 
-- **Claim.** Add `in-progress` to the issue and assign it to the GitHub account doing the work, taken from `get_me` (an agent writes as its owner's account, so its claims show that person), along with the stage's own open sub-issues that its PR will close. Add the same account to the parent's assignees. Both follow **Assignees** below. Then post **one** status comment opening with `<!-- status -->`. It names the session (its link), the branch, and the next step. There is one status comment per issue. Later updates **edit** it (`update_issue_comment`) instead of adding comments.
+- **Claim.** Lock the issue and its parent ("Locked issues"). Add `in-progress` to the issue and assign it to the GitHub account doing the work, taken from `get_me` (an agent writes as its owner's account, so its claims show that person), along with the stage's own open sub-issues that its PR will close. Add the same account to the parent's assignees. Both follow **Assignees** below. Then post **one** status comment opening with `<!-- status -->`. It names the session (its link), the branch, and the next step. There is one status comment per issue. Later updates **edit** it (`update_issue_comment`) instead of adding comments.
 
   ```markdown
   <!-- status -->
