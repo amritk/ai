@@ -128,7 +128,7 @@ branch you own or asked it to drive, and merges only the PRs you named — askin
 the approval.
 `pr-merge` commits, pushes, and opens a PR for this session's branch, then hands it to `pr-land`;
 typing it is the approval to merge that PR and archive the session.
-`plan-issues` writes issues and the plan files' `issue:` fields, then commits the plan files and opens a PR for them that it never merges. It never closes or rewrites an existing issue. `decide` only comments and relabels, and only on an answer the owner picked.
+`plan-issues` writes issues and the plan files' `issue:` fields, then commits the plan files and opens a PR for them that it never merges. It never closes or rewrites an existing issue. It, `feature` and `pickup` lock every issue they file or claim, so only people with write access can comment on the issues agents read. `decide` only comments and relabels, and only on an answer the owner picked.
 `feature` is the exception to all of it — it plans, commits, pushes, opens PRs, and merges
 them on its own, which is why it stops for an explicit human approval of the plan
 before it does anything.
