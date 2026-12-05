@@ -160,8 +160,28 @@ Full plan, for context on how your stage fits with the others:
 Read it. Do not implement anything from another stage — another session owns it
 and is working in parallel right now.
 
+## Tests first
+For each todo that adds or changes behaviour, write the test before the code:
+1. Write the test from the todo and the stage goal, not from the code you have
+   in mind. Assert what a caller sees, not how the code gets there.
+2. Run it with `{targeted test command}` and watch it fail on the missing
+   behaviour: your assertion, failing on the value the current code gives. An
+   import error, a type error or a missing fixture is not that failure. When the
+   test calls something that does not exist yet, add it as a stub with its real
+   signature that throws or returns a placeholder, so the test fails on its
+   assertion.
+3. Then write the code until the test passes.
+4. Under "Seen failing" in the PR body, quote each failing assertion in one line.
+A bug fix works the same way: the regression test fails before the fix goes in.
+A todo that changes no behaviour (a refactor, a rename, config, docs, generated
+files) needs no new test first. The existing tests are its spec and stay green
+throughout. Name those todos under "Seen failing" as "no behaviour change".
+Follow /tests for how to write the tests, especially "See it fail once" and "Where
+defects slip past". If that command is not available, the steps above are enough.
+
 ## Definition of done
 1. The stage's todos are implemented, and nothing outside your Owns globs changed.
+   Each todo that changes behaviour has a test you saw fail first (Tests first).
 2. `{test command}` — the full suite — passes on your PR's head.
    {CI runs it: "CI runs it on every push, so open the PR on targeted tests and let
    CI's run be the full one. A red result comes back to you with the round's review."
@@ -189,7 +209,7 @@ and is working in parallel right now.
    behaviour and never widens your Owns globs.
 7. Open a PR from your branch to {default branch}. Title: `{stage title}`.
    Body: what changed and why, the verification commands you ran with their results,
-   and `Part of #{issue number}` so it links to the run.
+   the "Seen failing" list, and `Part of #{issue number}` so it links to the run.
    {issue mode: "Then a line `Fixes #{stage issue}`, and one `Fixes #{n}` line for each
    of {open sub-issues of the stage issue}, so the merge closes them. Keep these lines
    if you rewrite the body."}
