@@ -1,0 +1,44 @@
+# Keeps issues, comments and pull requests on this public repository limited to
+# collaborators. The agents here read issues, so a stranger's issue or comment
+# is a way to put text in front of them. GitHub caps an interaction limit at
+# six months; setting it again restarts that clock, so a monthly run leaves
+# five months of slack before a missed run lets the limit lapse.
+#
+# GITHUB_TOKEN cannot change interaction limits: it needs a fine-grained
+# personal access token scoped to this repository alone, with
+# "Administration: Read and write", saved as the INTERACTION_LIMITS_TOKEN
+# secret. Nothing else in the repository may read that secret, so this
+# workflow runs only on its schedule or by hand, never on an event someone
+# outside the repository can cause.
+name: interaction-limits
+
+on:
+  schedule:
+    - cron: "23 5 1 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  renew:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Limit interactions to collaborators for six more months
+        env:
+          GH_TOKEN: ${{ secrets.INTERACTION_LIMITS_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::The INTERACTION_LIMITS_TOKEN secret is not set."
+            exit 1
+          fi
+          gh api -X PUT "repos/$REPO/interaction-limits" \
+            -f limit=collaborators_only -f expiry=six_months > /dev/null
+          # Read it back: a run that reports success must leave the limit set.
+          limit=$(gh api "repos/$REPO/interaction-limits" --jq '.limit')
+          expires=$(gh api "repos/$REPO/interaction-limits" --jq '.expires_at')
+          if [ "$limit" != "collaborators_only" ]; then
+            echo "::error::Interaction limit reads '$limit' after renewing."
+            exit 1
+          fi
+          echo "Limited to collaborators until $expires."
