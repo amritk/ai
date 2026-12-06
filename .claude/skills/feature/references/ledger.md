@@ -30,7 +30,7 @@ Title `Feature: <slug>`, label `feature-run`, body:
 - ci → local: `{job}` → `{cmd}` · … 
 - skipped on PRs by design: `{job}` (`if: {condition}`) · … , or "none"
 - known environment failures: {suites that fail in a worker container regardless of the change, or "none"}
-- report: {publish | file}
+- report: {publish | comment}
 - sensitive extras: CODEOWNERS team globs `{glob}` · … · hook scripts `{path}` · … , or "none" (`merge-gate.md`, condition 7)
 - issue mode: parent #{N} · stages {stage-id} → #{n} · … (or "no" outside issue mode)
 - bounds: deadline {ISO timestamp} · no-branch 45m · no-commit 90m · re-runs 1 per check per head · check-ins 30→60→120m on no drift, capped at the shortest running silence timeout

@@ -1,6 +1,6 @@
 ---
 name: pr-merge
-description: Ship this session's work in one command — commit and push the branch, open a pull request for it (or reuse the open one), review it, fix red CI and merge conflicts on it, drive it to merged with /pr-land, then archive this session. Use for "/pr-merge", "open a PR, review and merge, then archive", "ship it and close the session", "PR this and merge it", or whenever the work in this session is done and should go to main with no more typing.
+description: Ship this session's work in one command — commit and push the branch, open a pull request for it (or reuse the open one), review it, fix red CI and merge conflicts on it, drive it to merged with /pr-land, put the report on the issue it closes, then archive this session. Use for "/pr-merge", "open a PR, review and merge, then archive", "ship it and close the session", "PR this and merge it", or whenever the work in this session is done and should go to main with no more typing.
 argument-hint: "[pr number | url] [--no-review] [--keep]"
 ---
 
@@ -27,6 +27,6 @@ If nothing differs from the default branch, there is nothing to ship: say so and
 
 ## 2. Land it
 
-Invoke the `pr-land` skill with `<pr> --review --archive`, dropping `--review` for `--no-review` and `--archive` for `--keep`. Pass along what the user asked the review to look for, if anything. From here `pr-land` handles the review, fixing red CI and merge conflicts, feedback, the merge gate, the merge, and the archive. Do not duplicate any of it here.
+Invoke the `pr-land` skill with `<pr> --review --archive`, dropping `--review` for `--no-review` and `--archive` for `--keep`. Pass along what the user asked the review to look for, if anything. From here `pr-land` handles the review, fixing red CI and merge conflicts, feedback, the merge gate, the merge, and the close-out: the report on the issue the PR closes (or on the PR), follow-up issues for anything left, and the archive. Do not duplicate any of it here.
 
-The user typing `/pr-merge` is the request to archive that `pr-land --archive` needs, so archive this session once the PR merges, even inside a longer conversation. If the PR does not merge, `pr-land` keeps the session and reports why.
+The user typing `/pr-merge` is the request to archive that `pr-land --archive` needs, so the session archives once the PR merges, even inside a longer conversation. It stays only for a reason `session-report` → Phase 5 names: the PR did not merge, a question is waiting on the owner, or the report did not post.

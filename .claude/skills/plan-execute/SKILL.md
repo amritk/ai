@@ -95,12 +95,14 @@ Short — the template below and nothing more:
 
 All work is staged; nothing was committed.
 Commit trailer: Verified: plan-execute ({consensus after N loops | cap hit, K open | stalemate, K open})
-Run report: {artifact URL, or the HTML path when the Artifact tool is unavailable}
+Run report: {issue or PR comment URL | artifact URL | the HTML path when the Artifact tool is unavailable}
 ```
 
 ## Phase 5: Publish the run report
 
-Runs once the plan is complete — every todo `completed` or `cancelled` and the check loop exited — unless `--no-report` was passed. Invoke the `session-report` skill with `--for <plan path>` and the plan name as the title. It reads the plan's todos and verification results, the check-loop ledgers this run kept, and the staged diff, writes one page, and publishes it as a Claude artifact with a link; when the branch has a pull request it leaves the link there as one comment. Put the URL on the last line of the terminal summary.
+Runs once the plan is complete — every todo `completed` or `cancelled` and the check loop exited — unless `--no-report` was passed. Invoke the `session-report` skill with `--for <plan path>` and the plan name as the title. It reads the plan's todos and verification results, the check-loop ledgers this run kept, and the staged diff, and writes one report. When the plan has an `issue:` field, or the branch has a pull request, the report goes there as one comment; otherwise it is published as a Claude artifact with a link. Put the URL on the last line of the terminal summary.
+
+Do not pass `--close`: the work is staged and uncommitted, so this container holds the only copy of it, and the session stays until someone commits it (`/pr-merge` does, and closes the session out once the PR merges).
 
 ---
 

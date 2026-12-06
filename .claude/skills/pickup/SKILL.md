@@ -50,7 +50,7 @@ Agents read these, so their meaning is fixed:
 | `needs-decision` | a parent or stage | waits on the owner; `/decide` asks them. No agent builds it |
 | `deferred` | a parent or stage | wanted, not scheduled. No agent builds it |
 | `in-progress` | a parent or stage | an agent or a `/feature` run has claimed it |
-| `follow-up` | an issue a `/feature` run filed at close-out | work or a question the run left behind. Not a plan and never `ready`: no agent builds it until the owner answers it in `/decide` or runs `/feature #N` on it, which plans it and asks for sign-off |
+| `follow-up` | an issue a session filed at close-out (`/feature`, or any skill ending with `session-report --close`) | work or a question the session left behind. Not a plan and never `ready`: no agent builds it until the owner answers it in `/decide` or runs `/feature #N` on it, which plans it and asks for sign-off |
 
 A parent with none of `ready`, `needs-decision` and `deferred` is backlog. Every plan is filed as backlog and stays there until someone picks it up: `/pickup` or `/feature` may take a backlog parent, and taking one starts with approving it ("Approving a backlog plan"). Nothing approves a plan ahead of that, so the questions are asked against the code as it is when the work starts. A stage with neither `needs-decision` nor `deferred` may be built once its parent is `ready`. A parent carrying both `ready` and `needs-decision` is an approved plan with one question on it: nobody builds it until `/decide` or the asking session answers, and the answer leaves it `ready`.
 
@@ -96,6 +96,7 @@ Every issue the agents work from is locked, so only people with write access can
 6. **When a parent's last stage closes**, sync its assignees, close the parent (`completed`) and drop its `in-progress` and `ready`. Do whatever the repo's guide adds for a finished plan.
 7. **A question only the owner can answer**: label the issue `needs-decision`, post the decision request in the shape the `decide` skill gives, and message the decisions session if the `roadmap` issue names one (`decide` → "Asking for a decision"). Remove `in-progress` and the claim's assignee, sync the parent's assignees, and go on with work that does not wait on it. End the turn by asking the same question in this session, so the owner can answer it here or in `/decide`, whichever they see first.
 8. **New work** for a plan is a stage added to its plan file in a PR, then `plan-issues`, which files the sub-issue and reopens the parent if it was closed.
+9. **Close out** when the session's work on the issue ends: the stage closed, the PR open and handed on (to `/pr-land`, or to whoever merges), stopped unfinished, or blocked on the owner. Edit the status comment first, so its next step is current. Then run the **`session-report` skill** with `--close --issue <owner/repo>#<stage issue>`. The report goes on the stage issue as one comment, anything left over that the status comment does not hold becomes a `follow-up` issue, and the session archives itself, unless a question it asked is still open or it holds work it has not pushed (`session-report` → Phase 5). To see the PR merged from this session, run `/pr-land <pr>` instead of stopping at an open PR: its close-out does the same.
 
 ## Approving a backlog plan
 

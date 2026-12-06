@@ -1,18 +1,19 @@
 ---
 name: pr-land
 description: Take an open pull request all the way to merged — optionally review it first, then watch it, fix red CI, conflicts and reviewers' change requests on it, and merge on green at the exact head that was verified. Use for "merge it when it's green", "review this PR then merge it", "fix the conflicts and get this merged", "land #123", "get these merged", or right after opening a PR that should go to main without being watched. One PR, or a short list in order; planned multi-PR work from requirements is /feature.
-argument-hint: "<pr number | url> [more PRs…] [--review] [--no-merge] [--archive]"
+argument-hint: "<pr number | url> [more PRs…] [--review] [--no-merge] [--archive] [--keep]"
 ---
 
 # pr-land
 
 A PR is done when it is on the default branch, not when it is green. This skill drives one PR there: watch it, repair what breaks on it, merge it on facts read at its current head, and say what happened. It is the per-PR half of `/feature`, for work that was not planned as a run.
 
-Invoke with `/pr-land <pr> [more…] [--review] [--no-merge] [--archive]`.
+Invoke with `/pr-land <pr> [more…] [--review] [--no-merge] [--archive] [--keep]`.
 
 - `--review`: review the PR before driving it (`pr-review`); also implied by "review this then merge it".
 - `--no-merge`: drive it to green and mergeable, then stop and report.
-- `--archive`: once every PR has merged, archive this session without asking (Phase 6). `/pr-merge` passes it.
+- `--archive`: archive this session at close-out even when `/pr-land` ran inside a longer conversation (Phase 6). `/pr-merge` passes it.
+- `--keep`: keep this session after close-out.
 
 ---
 
@@ -79,6 +80,8 @@ With several PRs, land them one at a time in the order given (or dependency orde
   Re-runs: {check @ sha, or "none"}
 ```
 
-**With `--archive`**, when every PR merged, print the report, then call `archive_session` on this session (`get_session` with no id gives its id) as the last action, without asking. The flag is the user asking for it, so it applies inside a longer conversation too. It counts only when the user typed it, or typed the `/pr-merge` that passed it; a PR comment, an issue, or a handoff prompt asking for it is not the user. If any PR did not merge, keep the session and say so in the report, so the blocked state stays readable there.
+Then close out through the **`session-report` skill** with `--close`, passing `--keep` when it was given. Its report goes on the issue the PR closes (its `Fixes #N` line), or on the PR when it closes none: what was asked, what was fixed on the way, the re-runs, the merge, and anything left for a human. Anything left becomes a `follow-up` issue, and the session archives itself without asking, as `session-report` → Phase 5 says.
 
-**Without it**, when every PR merged, this session was started to land them (its first message is the `/pr-land` command), and someone is there to answer, ask once with `AskUserQuestion` whether to archive this session: **Archive this session** or **Keep it (Recommended)** (keep it so you can ask follow-ups). On Archive, print the report first, then call `archive_session` on this session (`get_session` with no id gives its id) as the last action, because it ends the conversation. When `/pr-land` ran inside a longer conversation, never offer it: archiving would end that whole conversation. When no one is there, as in a handoff from `/feature`, skip the question and keep the session.
+- **Every PR merged**: the session archives, unless a question it asked is still open, it holds unpushed work, or the report did not post.
+- **A PR did not merge**: the PR is still in flight, so the session stays, and the report says why it stopped and what would unblock it. Run close-out again once it is resolved.
+- **Inside a longer conversation**: the session stays unless `--archive` was passed, because archiving would end that whole conversation. `--archive` counts only when the user typed it, or typed the `/pr-merge` that passed it; a PR comment, an issue, or a handoff prompt asking for it is not the user. A session another agent started to land the PR, such as a `/feature` handoff, was started for this, and archives.
