@@ -13,7 +13,7 @@ Red results are held until the head's check suites complete, then go over as one
 **1. Collect.** Spawn `subagent_type: "pr-adversary"` agents, all in a single message so they run concurrently. Use one agent for a diff under ~400 changed lines. Above that, use one per shard of roughly that size, split along file boundaries. More shards on a small diff add cost without adding coverage, and each extra collector also feeds more findings to the verifier. Each gets the PR number, the head SHA, the stage's `Owns` globs and the plan's `Shared (append-only)` files, the stage's todos, the round number, the generated-file globs, and **the path of a diff file the lead wrote once for this head**. The `Owns` globs are pasted verbatim, with every amendment the ledger logs for the stage, into every `pr-adversary` prompt and every gate prompt — never summarised, never abbreviated. A collector checks scope against the list it was given, so a shortened list turns every file it leaves out into a scope finding; one past round-5 collector raised a false one exactly that way.
 
 ```
-git fetch origin feature/{slug}/{stage-id}
+git fetch origin {default branch} feature/{slug}/{stage-id}
 git diff origin/{default branch}...{head SHA} -- . {':(exclude)<glob>' per generated glob} > {scratchpad}/pr-{n}-{short sha}.diff
 ```
 

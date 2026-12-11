@@ -92,6 +92,7 @@ Every skill in this repo that reads or writes GitHub follows these rules; the ot
    | lock | `-X PUT R/issues/N/lock` |
    | `pull_request_read` | `-X GET R/pulls/N`, `R/pulls/N/files`, `R/pulls/N/reviews`, `R/pulls/N/comments`; the diff with `-H 'Accept: application/vnd.github.diff'` |
    | review | `-X POST R/pulls/N/reviews --input <review.json>` (`event`, `body`, `comments[]` of `path`, `line`, `body`) |
+   | review threads (resolved or not) | `-X GET R/pulls/N/ccr/review_threads`: each thread's `resolved`, `outdated`, `path` and `comment_ids`. On github.com this is GraphQL-only; `ccr/` is the cloud proxy's REST form of it, and it also offers `ccr/comments/<id>/resolve`. If it fails, treat a person's thread as unresolved |
    | check runs, job log, re-run | `-X GET "R/commits/<sha>/check-runs?per_page=100"`; `-X GET R/actions/jobs/<id>/logs > <file>`; `-X POST R/actions/jobs/<id>/rerun` |
    | merge | `-X PUT R/pulls/N/merge -f sha=<40-char head> -f merge_method=squash -f commit_title=<title> -F commit_message=@<file>` |
 2. **Bodies go through a file.** Write the body with the Write tool to the scratchpad, then send it with `-F body=@<file>`. It must be capital `-F`: `-f body=@file` posts the literal path. Never build a body in a heredoc or an inline string in the Bash command; one blocked heredoc left a PR with an empty body.

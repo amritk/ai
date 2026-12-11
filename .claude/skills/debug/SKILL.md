@@ -83,7 +83,7 @@ If the first hypothesis fails, form the next one from what the failed test showe
 
 A test that passes on re-run is not fixed; it is a bug with a low reproduction rate. Reproduce by running it in a loop (`--repeat`, a shell `for`, or the runner's retry flag turned *off*) until it fails, then debug the failure like any other. The usual causes are shared mutable state between tests, real time or real network in a unit test, unawaited promises, and order dependence. The fix is in the test or the code under test — **never** a retry, a longer timeout, a `skip`, or a quarantine list.
 
-**Loops that outlast a turn.** A stress loop or a mutation check (the fix undone, as in Phase 5) that runs long goes in the background with the Bash tool's `run_in_background`, in its own `git worktree`, so when the turn ends the main checkout holds the fix and nothing of the experiment. A repo's Stop hook demands a commit when the turn ends; one fired while a mutation build had a source file flipped in the checkout. Never stash or commit a half-done experiment to quiet the hook.
+**Loops that outlast a turn.** A stress loop or a mutation check (the fix undone, as in Phase 5) that runs long goes in the background with the Bash tool's `run_in_background`, in its own `git worktree`, so when the turn ends the main checkout holds the fix and nothing of the experiment. A new worktree starts at `HEAD` with no dependencies: copy in the uncommitted files the run needs (the fix, the new test) and install dependencies there with the repo's own command before the first run. A repo's Stop hook demands a commit when the turn ends; one fired while a mutation build had a source file flipped in the checkout. Never stash or commit a half-done experiment to quiet the hook.
 
 ## Never
 

@@ -274,12 +274,23 @@ def render(plan: dict, repo: str, ref: str) -> dict:
 
 
 def write_bodies(rendered: list[dict], out: pathlib.Path) -> None:
-    """Write each parent and stage body to `out`, and name the file in `body_file`."""
-    out.mkdir(parents=True, exist_ok=True)
-    for plan in rendered:
-        stem = pathlib.PurePosixPath(plan["file"]).name.removesuffix(".plan.md")
-        for item, name in [(plan, stem), *((s, f"{stem}.{s['id']}") for s in plan["stages"])]:
-            path = out / f"{name}.md"
+    """Write each parent and stage body to `out`, and name the file in `body_file`.
+
+    Each plan gets its own folder, `<stem>/_parent.md` and `<stem>/<stage id>.md`:
+    flat `<stem>.<id>.md` names let plan `y.b` and plan `y`'s stage `b` share one
+    file, and the issue created from it got the other's body. Stage ids are
+    kebab-case, so none is `_parent`. Two plans with one file name would still
+    share a folder, so they are refused rather than overwritten.
+    """
+    stems = [pathlib.PurePosixPath(plan["file"]).name.removesuffix(".plan.md") for plan in rendered]
+    clashes = sorted({stem for stem in stems if stems.count(stem) > 1})
+    if clashes:
+        raise PlanError(f"--bodies: more than one plan is named {', '.join(clashes)}.plan.md; render them separately")
+    for plan, stem in zip(rendered, stems):
+        folder = out / stem
+        folder.mkdir(parents=True, exist_ok=True)
+        for item, name in [(plan, "_parent"), *((s, s["id"]) for s in plan["stages"])]:
+            path = folder / f"{name}.md"
             path.write_text(item["body"] + "\n")
             item["body_file"] = str(path)
 

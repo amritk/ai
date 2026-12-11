@@ -21,8 +21,8 @@ For each PR number you were given:
    `failing` (name the failing checks), `pending`, or `none`.
 4. `R/pulls/N/reviews`: count approvals; record who has requested changes.
 5. `R/pulls/N/comments?per_page=100`: count threads (comments with no
-   `in_reply_to_id`; REST cannot tell resolved ones apart, so judge from the
-   replies whether each is still open) for `open_threads`, and keep the
+   `in_reply_to_id`; `R/pulls/N/ccr/review_threads` says which are
+   `resolved`, and only if it fails judge from the replies) for `open_threads`, and keep the
    one to three most important open concerns, especially bug reports from
    review bots.
 6. `R/pulls/N` with `-H 'Accept: application/vnd.github.diff'`, saved to a

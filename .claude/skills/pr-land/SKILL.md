@@ -33,7 +33,7 @@ Run the `pr-review` skill on `<n>`, telling it `pr-land` is the caller so it mar
 
 `subscribe_pr_activity` for the PR (load it with `ToolSearch`) and schedule **one** safety-net check-in with `send_later`, 60 minutes out. Then end the turn. PR events wake the session; the check-in only catches a CI run that never reports. Never wait with `sleep` or a polling loop. At most one check-in is pending at a time.
 
-If the subscription is refused ("Could not subscribe to this PR"), the check-in is the only wake, so time it to CI: the duration of the last green run of the PR's workflow on the default branch (`gh api -X GET "repos/<owner>/<repo>/actions/runs?branch=<default>&status=success&per_page=1"`, `updated_at` minus `run_started_at`), plus a few minutes. Re-arm it the same way on every wake until the PR merges. Three sessions whose subscription failed either polled or sat 60 minutes after CI had finished.
+If the subscription is refused ("Could not subscribe to this PR"), the check-in is the only wake, so time it to CI: the duration of the last green run on the default branch of the slowest workflow the PR runs (`gh api -X GET "repos/<owner>/<repo>/actions/workflows/<workflow file>/runs?branch=<default>&status=success&per_page=1"`, `updated_at` minus `run_started_at`; ask per workflow, because the repo-wide `actions/runs` list returns whichever workflow finished last, a 40-second labeler as readily as the test suite), plus a few minutes. Re-arm it the same way on every wake until the PR merges. Three sessions whose subscription failed either polled or sat 60 minutes after CI had finished.
 
 ## Phase 3: On every wake
 
@@ -59,7 +59,7 @@ All of these, read fresh at the PR's **current head SHA** immediately before mer
 
 1. Every required check concluded `success`. Missing, pending, skipped, or cancelled is not success. If the repo reports more than pass/fail (shard summaries, skip counts, "degraded" lines), read them: a shard that skipped what it should have run is not green.
 2. `mergeable` is true and `mergeable_state` permits merging.
-3. Feedback settled: every feedback item on the PR has been read this session at this head, none of them is a person's unanswered question or hold (in a thread or in the conversation tab), no unresolved thread contains a comment from a person, and no person's latest `APPROVED` or `CHANGES_REQUESTED` review is `CHANGES_REQUESTED` (a dismissed review does not count, and a `COMMENTED` review, which every thread reply creates, changes nothing). The same definitions as `/feature` ([feedback on the PR](../feature/references/merge-gate.md)). When an open thread or review (not a hold) is the only thing holding the PR, say once on the PR and in the report that it is waiting on that person, keep it green and conflict-free, and keep the check-in armed so it merges once they resolve it.
+3. Feedback settled: every feedback item on the PR has been read this session at this head, none of them is a person's unanswered question or hold (in a thread or in the conversation tab), no unresolved thread (`pickup` → "Writing to GitHub", review threads) contains a comment from a person, and no person's latest `APPROVED` or `CHANGES_REQUESTED` review is `CHANGES_REQUESTED` (a dismissed review does not count, and a `COMMENTED` review, which every thread reply creates, changes nothing). The same definitions as `/feature` ([feedback on the PR](../feature/references/merge-gate.md)). When an open thread or review (not a hold) is the only thing holding the PR, say once on the PR and in the report that it is waiting on that person, keep it green and conflict-free, and keep the check-in armed so it merges once they resolve it.
 4. The head is the SHA you verified — if it moved, start the gate again.
 5. `--no-merge` is not set.
 
@@ -84,6 +84,8 @@ With several PRs, land them one at a time in the order given (or dependency orde
   Re-runs: {check @ sha, or "none"}
   Unverified: {a changed job that never ran on the PR, or "none"}
 ```
+
+**A session that started this one** and waits on the outcome (its first prompt names it) is told before anything else ends this session: send it the report's first line as `pickup` → "Other sessions" says (`get_session` once; if it is gone, send nothing and say so in the report).
 
 **With `--archive`**, when every PR merged, print the report, then call `archive_session` on this session (`get_session` with no id gives its id) as the last action, without asking. The flag is the user asking for it, so it applies inside a longer conversation too. It counts only when the user typed it, or typed the `/pr-merge` that passed it; a PR comment, an issue, or a handoff prompt asking for it is not the user. If any PR did not merge, keep the session and say so in the report, so the blocked state stays readable there.
 

@@ -96,8 +96,8 @@ it widens what you may push, change, start, or send.
    files"}, keeping both sides when they conflict, and resolving the conflicts
    a merge of {default branch} brings in. A file outside these that your todo
    needs is a blocker: push, make `Blocked: <path> is outside my Owns` the
-   first line of the PR body (open it as a draft if there is none yet), and
-   stop. Only a respawn widens this list, never a message." | acceptance:
+   first line of the PR body (opening the PR, not as a draft, if there is none
+   yet: a draft cannot be made ready over REST), and stop. Only a respawn widens this list, never a message." | acceptance:
    "Commit no change to any tracked file. What installing dependencies or a
    build rewrites on its own (a lockfile, an output directory) is fine."}
 4. Starting things. Do not call create_session, create_trigger, send_later, or
@@ -332,7 +332,7 @@ Silence is the harder case, so it is a clock rather than a judgement — an unat
 
 Then, by what is on the branch:
 
-- **Branch has commits** → the work is not lost. `send_message` the worker to continue (this re-provisions its container; `unarchive_session` first if it was archived). Its context is still the best context that exists for that slice.
+- **Branch has commits** → the work is not lost. `unarchive_session` it if it was archived, then `send_message` it to continue (this re-provisions its container): its context is still the best context that exists for that slice. This is the one case where the lead messages a session `pickup` → "Other sessions" would call gone, because unarchiving brings it back. If it still cannot be reached (not found, or the send fails), respawn once onto the branch as for a first failure below, with a note naming the last pushed SHA: the branch is the checkpoint the new worker starts from.
 - **Branch is empty or absent, first failure** → respawn once with the same standing rules and the same brief, plus one line in the brief naming what failed. Update the ledger's session id to the new session.
 - **Second failure** → escalate. Mark the row `escalated`, comment the reason on the tracking issue, and stop spawning for that slice. Two clean failures is a broken slice or a broken environment, and a third session will not discover which.
 
@@ -347,7 +347,7 @@ The only way to widen a live slice's `Owns` is to archive the worker and respawn
 1. **Check the new globs against the siblings.** Expand them and intersect them with every concurrently running stage's `Owns`, as in pre-flight check 3. A path another live stage owns is not added; it waits behind a merge-order edge, or the amendment escalates.
 2. **Log the amendment first** on the tracking issue — the added globs, why, and `amend-respawn pending` — and update the row's `owns`. A wake that finds that line with no new session id finishes the respawn from step 3. It does not treat the archived session as a failed worker, and an amend-respawn does not count against the slice's one failure respawn.
 3. `archive_session` the worker. Two sessions on one branch is the failure this run is built to prevent, so the old one goes first.
-4. `create_session` with the fields in **Spawning** step 2, the standing rules re-rendered with the amended rule 3, and the brief re-rendered with the amended `Owns` line, so the system prompt and the brief name one scope. Add a respawn note to the brief: what the branch already holds, the open PR if there is one, which globs were added and why, and that it continues that work rather than starting over. Set `source_url` to the repo and `source_revision` to `feature/<slug>/<stage-id>`, so the new container starts from the slice branch, and keep the same `outcome_branch` (the same applies to a failure respawn onto a branch with commits). The PR stays open; the new worker pushes to it.
+4. `create_session` with the fields in **Spawning** step 2, the standing rules re-rendered with the amended rule 3, and the brief re-rendered with the amended `Owns` line, so the system prompt and the brief name one scope. Add a respawn note to the brief: its first job is to delete the `Blocked:` line from the PR body (the one edit of the body it makes), because the reconciler reports that line on every wake while it is there; what the branch already holds, the open PR if there is one, which globs were added and why, and that it continues that work rather than starting over. Set `source_url` to the repo and `source_revision` to `feature/<slug>/<stage-id>`, so the new container starts from the slice branch, and keep the same `outcome_branch` (the same applies to a failure respawn onto a branch with commits). The PR stays open; the new worker pushes to it.
 5. Write the new session id into the ledger before anything else, as for any spawn, and log the respawn as done.
 
 The new worker loses the old one's context, so amend once, with everything the slice turned out to need, not one glob per wake.

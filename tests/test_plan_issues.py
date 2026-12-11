@@ -293,8 +293,26 @@ class RenderTest(PlanTestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         (parent,) = json.loads(result.stdout)["plans"]
         files = [parent["body_file"], *(s["body_file"] for s in parent["stages"])]
-        self.assertEqual([pathlib.Path(f).name for f in files], ["demo.md", "demo.first.md", "demo.second.md"])
+        self.assertEqual(
+            [pathlib.Path(f).relative_to(out).as_posix() for f in files],
+            ["demo/_parent.md", "demo/first.md", "demo/second.md"],
+        )
         for item in [parent, *parent["stages"]]:
+            self.assertEqual(pathlib.Path(item["body_file"]).read_text(), item["body"] + "\n")
+
+    def test_render_bodies_never_lets_one_body_overwrite_another(self) -> None:
+        # `demo`'s stage `first` and a plan named `demo.first` once shared one file,
+        # and the issue created from it got the other item's body.
+        self.write("demo.plan.md")
+        self.write("demo.first.plan.md", PLAN.replace("priority: 20\n", "priority: 30\n"))
+        out = self.root / "bodies"
+
+        result = self.run_cli("render", "--repo", "acme/app", "--bodies", str(out))
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        items = [item for plan in json.loads(result.stdout)["plans"] for item in [plan, *plan["stages"]]]
+        self.assertEqual(len({item["body_file"] for item in items}), len(items))
+        for item in items:
             self.assertEqual(pathlib.Path(item["body_file"]).read_text(), item["body"] + "\n")
 
 

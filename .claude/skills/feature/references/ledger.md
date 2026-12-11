@@ -103,7 +103,7 @@ Every action the lead takes is guarded by a check that it has not already happen
 | act on a feedback item | that review, comment or thread id not already in the log as `feedback <id>` |
 | say a PR is waiting on people | not already logged for that PR at that head SHA |
 | merge | PR still open, and gate re-evaluated at the current head |
-| tell a worker to update from the default branch | the PR's turn to merge, one of the update rules in `merge-gate.md` holds, and no update already logged for that base SHA |
+| tell a worker to update from the default branch | either the PR's turn to merge and one of the update rules in `merge-gate.md` holds, or `rerun refused` is logged and this is the one merge that stands in for a red check's re-run at this head (any turn); and no update already logged for that base SHA |
 | re-arm a wake | `delete_trigger` the run's pending check-in (`list_triggers`), then one `send_later` with the fixed check-in text (SKILL Phase 4.6) |
 | subscribe to a PR | no `subscribed #N` in the log; logged when done, or `subscribe refused #N` once |
 | re-run a red check | no re-run already logged for that check at that head SHA, and no `rerun refused` anywhere in the log (then the worker merges the default branch instead, once per head, SKILL Phase 4.3) |
