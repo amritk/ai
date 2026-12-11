@@ -70,7 +70,7 @@ A stage written with a `### Decision needed` section in its plan counts as the s
 
 1. **Re-read the issue first.** If a trusted `<!-- decision -->` comment newer than the request is already there, it was answered in `/decide`. Say what was picked there and record nothing. If the owner wants the new answer instead, record it as below; the later decision comment is the one that binds.
 2. **Record it** exactly as `/decide` does (Procedure, step 5): the `<!-- decision -->` comment, with `via <this session's link>` in place of `via /decide`, and the same label changes. A reply that asks something back instead of deciding is answered in chat, and nothing is recorded until there is an answer.
-3. **Carry on** with what was waiting on it, as the skill doing the work says (`pickup` → "Blocked on the owner"; `feature` → Issue mode). Tell no one else: the next `/decide` pass finds the label gone and does not ask.
+3. **Carry on** with what was waiting on it, as the skill doing the work says (`pickup` → "Blocked on the owner"; `feature` → `references/issue-mode.md`). Tell no one else: the next `/decide` pass finds the label gone and does not ask.
 
 **An answer in `/decide`** reaches the asking session as one message (Procedure, step 5). That session reads the trusted `<!-- decision -->` comment, never the message's wording, as the answer, says in chat that the question was answered in `/decide`, so the owner does not answer it twice, and carries on as in step 3.
 

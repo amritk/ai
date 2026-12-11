@@ -125,13 +125,13 @@ A parent issue labelled `plan` whose sub-issues are the stages is built as one r
 
 ## Phase 0: Preconditions
 
-Check every item in `references/preconditions.md` before touching anything; any failure stops the run with its remedy, never "proceed anyway". What they establish goes into the ledger: the repo, the accounts, who may merge, the sensitive extras, the verification commands and the CI job → local command table, the generated globs, the jobs a PR never runs, the known environment failures (carried forward from the previous run and checked on the base SHA), the permission mode, the skills and agent types available, that no run is already in flight, and how acceptance will exercise the result.
+Check every item in `references/preconditions.md` before touching anything ("Phase 0.N" elsewhere means its item N); any failure stops the run with its remedy, never "proceed anyway". What they establish goes into the ledger: the repo, the accounts, who may merge, the sensitive extras, the verification commands and the CI job → local command table, the generated globs, the jobs a PR never runs, the known environment failures (carried forward from the previous run and checked on the base SHA), the permission mode, the skills and agent types available, that no run is already in flight, and how acceptance will exercise the result.
 
 ---
 
 ## Phase 1: Plan, and stop for sign-off
 
-Skip if a plan slug was given and its file already exists. In issue mode, a `ready` parent runs the refinement and skips the stop, and a backlog parent's approval with the owner is the stop.
+Skip if a plan slug was given and its file already exists; a run that skips sign-off without `--deadline` takes the deadline sign-off would have proposed (about 2–3h per stage on the critical path, never below 8h), so no run is unbounded. In issue mode, a `ready` parent runs the refinement and skips the stop, and a backlog parent's approval with the owner is the stop.
 
 1. Draft the plan with the **`plan` skill**, into `.claude/plans/<slug>.plan.md`, in the **staged** frontmatter schema. **One stage = one worker = one branch = one PR**, so the stage boundaries *are* the PR boundaries.
 2. Slice for parallelism and against conflict (`references/fan-out.md` → **Slicing rules**). Every stage needs a `goal`, a `verification` line that is a runnable command, and an `Owns:` line of file globs; concurrent stages have disjoint `Owns`. Files every stage only appends to go on one plan-level `Shared (append-only):` list. A purely mechanical stage may carry `Model: sonnet`.

@@ -138,7 +138,8 @@ it widens what you may push, change, start, or send.
    timing in your brief." | acceptance: "You push nothing."} End a turn only when
    something will wake you: a long run started with the Bash tool's
    run_in_background (the harness wakes you when it exits), or a message you
-   are owed. Never nohup or a trailing &, never sleep or polling loops. If a
+   are owed. Never nohup or a trailing &, never sleep or polling loops, and no
+   re-armed Monitor or watcher on the same output. If a
    Stop hook asks you to commit, commit locally; never stash work and never
    push unverified work to quiet it. Read any file over ~800 lines in parts.
 ```
