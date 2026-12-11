@@ -15,12 +15,7 @@ allowed-tools:
   - Bash(git remote:*)
   - Bash(git rev-parse:*)
   - Bash(git merge-base:*)
-  - Bash(gh pr view:*)
-  - Bash(gh pr list:*)
-  - mcp__github__list_pull_requests
-  - mcp__github__add_issue_comment
-  - mcp__github__update_issue_comment
-  - mcp__github__issue_read
+  - Bash(gh api:*)
 ---
 
 # session-report
@@ -50,7 +45,7 @@ Collect what exists; skip what does not.
 4. **The review loop**, when `/check-iterate` or `/plan-execute` ran: the ledger, one row per loop (found, confirmed, refuted, undecided, fixed, regression tests added), and every finding that reached verification with title, `file:line`, dimension, severity, the verifier's verdict, the collector's claim, and either the refutation or the fix in one sentence plus the regression test as `path::name`.
 5. **Verification outside a plan**: any test, type-check, lint, or build command run this session and how it came out, including the ones that failed and were fixed.
 6. **Open items**: the `skipped` ledger, findings still open when a loop ended, questions the user has not answered, anything you could not verify — each with `file:line` where it applies and what would settle it.
-7. **Links**: the repo (`https://github.com/<owner>/<repo>`), the branch (`.../compare/main...<branch>`), and the pull request if one exists for the branch (`gh pr view --json url,title,number`, or `mcp__github__list_pull_requests` with `head`; load it with ToolSearch). Only link what you derived; never guess a URL.
+7. **Links**: the repo (`https://github.com/<owner>/<repo>`), the branch (`.../compare/main...<branch>`), and the pull request if one exists for the branch (`gh api -X GET "repos/<owner>/<repo>/pulls?head=<owner>:<branch>&state=all"`, its `html_url`, `title` and `number`; `pickup` → "Writing to GitHub"). Only link what you derived; never guess a URL.
 
 ## Phase 2: Write the page
 
@@ -70,7 +65,7 @@ Sections, in this order, leaving out any that are empty:
 
 No praise, no narrative of how the session went, no "might be worth checking". A reader should be able to stop after the header and the at-a-glance row and know whether to open the diff.
 
-Write the file to the scratchpad, never into the repo.
+Write the file to the session's scratchpad (or `$TMPDIR` where there is none), never anywhere inside the repo: an untracked report file in the working tree trips the repo's stop hooks and can be committed by the next `git add`.
 
 ## Phase 3: Publish
 
@@ -82,7 +77,7 @@ The report is a Claude artifact with a link, not a file: this phase is not done 
 
 A session that changed no code still gets a page. An investigation, a benchmark, or a comparison that ended in "no change" is finished work too, and the page says what was measured, what was decided, and why there is no PR.
 
-When the branch has a pull request, add one comment on it with the link so reviewers find the report where they are looking. End it with the attribution footer below, unless the repo's `CLAUDE.md` forbids tool attribution, in which case the repo wins and the comment carries none:
+When the branch has a pull request, add one comment on it with the link so reviewers find the report where they are looking. Every comment's body goes from a file with `-F body=@<file>`. End it with the attribution footer below, unless the repo's `CLAUDE.md` forbids tool attribution, in which case the repo wins and the comment carries none (`pickup` → "Writing to GitHub"):
 
 ```
 ---

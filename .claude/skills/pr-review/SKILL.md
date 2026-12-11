@@ -6,9 +6,7 @@ allowed-tools:
   - Read
   - Grep
   - Glob
-  - Bash(gh pr view:*)
-  - Bash(gh pr diff:*)
-  - Bash(gh pr list:*)
+  - Write
   - Bash(gh api:*)
   - Bash(git remote:*)
   - Bash(git fetch:*)
@@ -17,10 +15,6 @@ allowed-tools:
   - Bash(git merge-base:*)
   - Bash(git rev-parse:*)
   - Bash(git status:*)
-  - mcp__github__pull_request_read
-  - mcp__github__get_file_contents
-  - mcp__github__pull_request_review_write
-  - mcp__github__add_comment_to_pending_review
   - ToolSearch
   - AskUserQuestion
 ---
@@ -84,13 +78,14 @@ and carry out what the prompt asks for.
 
 ### PR mode
 
-Prefer `gh` when it is on `PATH`; fall back to the GitHub MCP tools (`mcp__github__pull_request_read`
-with methods `get`, `get_diff`, `get_files`, `get_review_comments`) when it is not — remote sessions
-have the MCP server but no `gh`.
+Read it with `gh api` REST, which works in a cloud session where `gh pr` (GraphQL) and the GitHub
+MCP tools do not (`pickup` → "Writing to GitHub"):
 
 ```sh
-gh pr view <n> --json number,title,body,author,state,isDraft,baseRefName,headRefName,files,commits
-gh pr diff <n>
+gh api -X GET repos/<owner>/<repo>/pulls/<n>                 # title, body, user, state, draft, base, head
+gh api -X GET repos/<owner>/<repo>/pulls/<n> -H 'Accept: application/vnd.github.diff' > <scratchpad>/pr-<n>.diff
+gh api -X GET "repos/<owner>/<repo>/pulls/<n>/files?per_page=100&page=1"
+gh api -X GET "repos/<owner>/<repo>/pulls/<n>/comments?per_page=100&page=1"
 ```
 
 Collect, at minimum: title and description, author, base and head refs, the changed-file list, the
@@ -199,23 +194,23 @@ plainly when nothing survived verification, and hold to the output discipline at
 phase; the numbered posting steps in between are PR mode only.
 
 For PR mode, deliver findings the way the prompt asks. For the default prompt that means posting to
-GitHub:
+GitHub as one review:
 
-1. Open a pending review — `mcp__github__pull_request_review_write` with `create`.
-2. Attach each finding that maps to a changed line as a line-anchored comment on the diff —
-   `mcp__github__add_comment_to_pending_review`.
-3. Put anything that cannot be anchored (cross-file contracts, a missing test, the risk score) in
-   the review body rather than dropping it.
-4. Submit with `submit_pending` as **`COMMENT`**. Never `APPROVE` or `REQUEST_CHANGES` — those are
-   the human reviewer's call, and an automated approval is worse than no review.
-
-Without the MCP tools, the same three steps go through `gh api` against
-`/repos/<owner>/<repo>/pulls/<n>/reviews` with a `comments` array (`path` + `line` + `body`) and
-`"event": "COMMENT"` — one call, same result.
+1. Each finding that maps to a changed line becomes a line-anchored comment (`path` + `line` +
+   `body`, `side: "RIGHT"`).
+2. Anything that cannot be anchored (cross-file contracts, a missing test, the risk score) goes in
+   the review body rather than being dropped.
+3. Write the review as JSON with the Write tool — `event`, `body`, `comments` — and post it in one
+   call: `gh api -X POST repos/<owner>/<repo>/pulls/<n>/reviews --input <file>`
+   (`pickup` → "Writing to GitHub"). The event is always **`COMMENT`**. Never `APPROVE` or
+   `REQUEST_CHANGES` — those are the human reviewer's call, and an automated approval is worse than
+   no review.
 
 When another skill called this one (`pr-land`, or a `/feature` run), every posted body — the review body and each line comment — opens with the line `<!-- pr-review -->`. This skill writes as the user's account, so without the marker the caller would read its own review as the user's feedback and wait for someone to resolve it. A review a person runs themselves is theirs, and goes unmarked: their findings should hold a merge until they resolve them.
 
-Every posted body ends with the attribution footer:
+Every posted body ends with the attribution footer below, unless the repo's `CLAUDE.md` forbids
+attribution, in which case the repo wins and the body carries none (`pickup` → "Writing to
+GitHub"). A footer the platform appends on its own is not this one and not a finding.
 
 ```
 ---

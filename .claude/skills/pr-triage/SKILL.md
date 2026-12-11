@@ -9,12 +9,10 @@ allowed-tools:
   - Agent
   - ToolSearch
   - Artifact
-  - mcp__github__list_pull_requests
-  - mcp__github__pull_request_read
   - Bash(git remote:*)
   - Bash(mkdir:*)
   - Bash(python3:*)
-  - Bash(gh:*)
+  - Bash(gh api:*)
 ---
 
 # pr-triage
@@ -43,11 +41,11 @@ Invoke with `/pr-triage [owner/repo] [--include-drafts] [focus notes]`.
 
 ## Phase 0: List the queue
 
-1. Load the GitHub tools: ToolSearch `select:mcp__github__list_pull_requests,mcp__github__pull_request_read`.
-   If they are unavailable, `gh pr list --state open --json ...` is the fallback.
-2. List open PRs with `state: open`, `perPage: 100`, sorted by `updated`
-   descending; page until the list runs out. Ask for the `number`, `title`,
-   `draft`, `user`, `head`, `base`, `created_at`, `updated_at` fields only.
+1. GitHub is read with `gh api` REST (`pickup` → "Writing to GitHub"): the
+   GitHub MCP tools are absent and `gh pr` is refused in a cloud session.
+2. List open PRs with `gh api -X GET "repos/<owner>/<repo>/pulls?state=open&sort=updated&direction=desc&per_page=100&page=N"`,
+   paging until a page comes back short. Keep only `number`, `title`, `draft`,
+   `user.login`, `head.ref`, `base.ref`, `created_at`, `updated_at` (`--jq`).
 3. Drop drafts unless `--include-drafts` was given. If nothing is left, stop
    and say so.
 4. Create a working directory in the scratchpad (never in the repo):

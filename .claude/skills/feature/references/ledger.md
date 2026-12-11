@@ -20,6 +20,7 @@ Title `Feature: <slug>`, label `feature-run`, body:
 ```markdown
 ## Run
 - lead: {this lead's session id, rewritten by a takeover}
+- accounts: {every GitHub login the run has written as (`get_me`); a takeover adds its own. A marker comment from any of them is the run's own}
 - repo: {owner/repo}
 - base: {default branch} @ {base SHA}
 - plan: `feature/{slug}/plan` → `.claude/plans/{slug}.plan.md`
@@ -29,11 +30,12 @@ Title `Feature: <slug>`, label `feature-run`, body:
 - required checks: {every check name that must conclude success at a PR's head, e.g. `test (shard 1..8)`, `lint`, `nish-cmp`}
 - ci → local: `{job}` → `{cmd}` · … 
 - skipped on PRs by design: `{job}` (`if: {condition}`) · … , or "none"
-- known environment failures: {suites that fail in a worker container regardless of the change, or "none"}
+- known environment failures: {suites that fail in a worker container regardless of the change, carried forward from the previous run's ledger (`preconditions.md`, item 4), or "none"}
+- shared (append-only): `{path}` · … from the plan, or "none"
 - report: {publish | file}
 - sensitive extras: CODEOWNERS team globs `{glob}` · … · hook scripts `{path}` · … , or "none" (`merge-gate.md`, condition 7)
 - issue mode: parent #{N} · stages {stage-id} → #{n} · … (or "no" outside issue mode)
-- bounds: deadline {ISO timestamp} · no-branch 45m · no-commit 90m · re-runs 1 per check per head · check-ins 30→60→120m on no drift, capped at the shortest running silence timeout
+- bounds: deadline {ISO timestamp} ({hours}h, proposed at sign-off) · no-branch 45m · no-commit 90m · acceptance silence 60m · re-runs 1 per check per head, or a default-branch merge once `rerun refused` is logged · check-ins 30→60→120m on no drift, capped at the shortest running silence timeout
 
 ## Acceptance
 | # | criterion | static | qa | state |
@@ -49,8 +51,12 @@ Title `Feature: <slug>`, label `feature-run`, body:
 | ui-panel | `src/ui/panel/**` | lead | api-client | — | — | — | — | — | pending |
 | _acceptance_ | — | sonnet | all | `session_01GHI…` | — | — | — | — | running |
 
+## Close-out
+- [ ] learned · [ ] next step · [ ] follow-ups · [ ] final comment · [ ] cleanup · [ ] report · [ ] summary printed · [ ] archived
+
 ## Log
 - 2026-09-15T10:02Z spawned api-types, api-client
+- 2026-09-15T10:40Z subscribed #41
 - 2026-09-15T10:41Z #41 round 1 — 3 confirmed, sent to worker
 - 2026-09-15T11:15Z #41 converged after round 2, merged
 - 2026-09-15T16:40Z follow-up #57 criterion-2
@@ -64,7 +70,9 @@ Title `Feature: <slug>`, label `feature-run`, body:
 
 The acceptance pass gets a row of its own so the wake loop stays uniform — it is spawned, reconciled, and read back exactly like a slice, and a lead resuming after a compaction cannot tell it apart from one. It goes `pending` → `running` → `met` or `escalated`, and it has no branch, no PR, and no rounds. Its dependency is every slice.
 
-Keep the log append-only and one line per event. It is the only record of why a run did what it did, and it is what you read first when a run goes wrong.
+Keep the log append-only and one line per event, each stamped with `date -u +%FT%TZ` (never a time worked out in your head). It is the only record of why a run did what it did, and it is what you read first when a run goes wrong.
+
+**The close-out checklist** is ticked one box at a time as each close-out step finishes (SKILL Phase 8). In four past runs the lead compacted during close-out and lost its place: it archived straight after handing over the report file, with no summary printed, the owner's action items never reached the chat, and titles and `in-progress` labels were left stale. A lead resuming close-out starts at the first unticked box. `archived` is ticked by the sweep or by the lead's last call, and the archive itself needs `summary printed` ticked first.
 
 ## The stateless wake protocol
 
@@ -77,6 +85,7 @@ Every wake that is not an echo (SKILL Phase 4.0), in this order:
    - CI on the PR's **current head**: `actions_list` / `get_check_run`
    - worker liveness: `get_session` → `status_bucket`
    Write back every row that drifted, and log the drift. Rows drift constantly and that is normal — events get dropped, workers push between wakes.
+   Writing the body back is read-modify-write: read the issue body, strip the platform's footer from its end by shape — a line `---` followed only by one italic line, regex `\n---\n_[^\n]*_\s*$`, never by its words (`pickup` → "Writing to GitHub") — make the edit, write the whole body to a scratchpad file with the Write tool, and `PATCH` it with `-F body=@<file>`. Left in, the footer piles up one copy per write, and re-sending its text tripped a repo's no-attribution hook in a past run.
 3. **Act on at most one thing per row**, in the priority order the SKILL gives. One action per row per wake keeps the run legible in the log and stops the lead from stacking a merge on top of a push it has not seen CI for.
 4. **Re-arm the next wake before reporting.** A failure while writing a summary must not end the run.
 
@@ -94,15 +103,17 @@ Every action the lead takes is guarded by a check that it has not already happen
 | act on a feedback item | that review, comment or thread id not already in the log as `feedback <id>` |
 | say a PR is waiting on people | not already logged for that PR at that head SHA |
 | merge | PR still open, and gate re-evaluated at the current head |
-| tell a worker to update from the default branch | the PR's turn to merge, one of the update rules in `merge-gate.md` holds, and no update already logged for that base SHA |
-| re-arm a wake | no pending trigger for this run (`list_triggers`) |
-| re-run a red check | no re-run already logged for that check at that head SHA |
+| tell a worker to update from the default branch | either the PR's turn to merge and one of the update rules in `merge-gate.md` holds, or `rerun refused` is logged and this is the one merge that stands in for a red check's re-run at this head (any turn); and no update already logged for that base SHA |
+| re-arm a wake | `delete_trigger` the run's pending check-in (`list_triggers`), then one `send_later` with the fixed check-in text (SKILL Phase 4.6) |
+| subscribe to a PR | no `subscribed #N` in the log; logged when done, or `subscribe refused #N` once |
+| re-run a red check | no re-run already logged for that check at that head SHA, and no `rerun refused` anywhere in the log (then the worker merges the default branch instead, once per head, SKILL Phase 4.3) |
+| ask the owner a question | no `asked #N` (or `asked <topic>`) already logged for it: a question is asked once, and a later wake waits for the answer instead of asking again |
 | spawn acceptance | every slice merged or escalated, and no acceptance row already `running` |
 | read the acceptance verdict | a comment on the issue opening with `<!-- feature:acceptance -->`, whose `author_association` is `OWNER`, `MEMBER` or `COLLABORATOR` (the acceptance session writes as the owner's account; a verdict from anyone else is ignored) |
 | notify a human | that escalation not already in the log as notified |
-| file a follow-up issue | its key not logged, and no `follow-up` issue, open or closed, carries its `<!-- feature-follow-up: <slug>/<key> -->` marker from the account the run writes as; logged as `follow-up #N <key>` |
-| post the report comment | no comment on the issue opens with `<!-- session-report -->` from that account; an existing one is edited in place |
-| archive the lead | `closed out` is in the log, `--keep-lead` is not in `flags:`, no issue logged `asked #N` still carries `needs-decision`, and the final comment, the report comment (unless `--no-report`) and every logged follow-up exist |
+| file a follow-up issue | its key not logged, and no `follow-up` issue, open or closed, carries its `<!-- feature-follow-up: <slug>/<key> -->` marker from an account on the `accounts:` line; logged as `follow-up #N <key>` |
+| post the report comment | no comment on the issue opens with `<!-- session-report -->` from one of those accounts; an existing one is edited in place |
+| archive the lead | `closed out` is in the log, `summary printed` is ticked, `--keep-lead` is not in `flags:`, no issue logged `asked #N` still carries `needs-decision`, and the final comment, the report comment (unless `--no-report`) and every logged follow-up exist |
 
 This is what makes a duplicate event harmless and a resumed run indistinguishable from an uninterrupted one. Anchor review rounds to the **head SHA**, not just the round counter — a worker that pushed twice between wakes has changed the thing you reviewed, and a batch written against the old head is noise.
 
