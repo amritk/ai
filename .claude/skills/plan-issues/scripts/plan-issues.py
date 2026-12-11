@@ -10,7 +10,7 @@ into the frontmatter. It never talks to GitHub itself. The agent running the
 has no token a script could use.
 
     plan-issues.py check  [plans...]
-    plan-issues.py render --repo owner/repo [--ref main] [plans...]
+    plan-issues.py render --repo owner/repo [--ref main] [--bodies DIR] [plans...]
     plan-issues.py record <plan> [--parent N] [--stage <id>=N ...] [--related <id>=N[,N...] ...]
     plan-issues.py used   [plans...]
 
@@ -24,7 +24,9 @@ is not filed.
 `priority`, `title`, `body` and `stages`; each stage has `id`, `issue`,
 `related`, `labels`, `title` and `body`. Stages whose status is `completed` or
 `cancelled` and that have no issue are left out: a plan's history is not
-re-filed as closed issues.
+re-filed as closed issues. With `--bodies DIR`, every body is also written to
+its own file in DIR, named in the object's `body_file`, so the agent can send it
+with `gh api ... -F body=@<file>` instead of retyping it.
 
 `record` edits the frontmatter as text, inserting or replacing one
 `issue: N` or `related: [...]` line, so the rest of the file -- comments,
@@ -32,7 +34,8 @@ quoting, wrapping -- stays byte for byte as it was. `--related` adds to a
 stage's list; it never drops a number already there.
 
 `used` prints the JSON list of every issue number the plans already name
-(parents, stages and related), so a matching pass can leave those out.
+(parents, stages and related), so a matching pass can leave those out. A plan
+it cannot read is skipped with a warning on stderr rather than failing the run.
 """
 
 from __future__ import annotations
@@ -270,6 +273,17 @@ def render(plan: dict, repo: str, ref: str) -> dict:
     }
 
 
+def write_bodies(rendered: list[dict], out: pathlib.Path) -> None:
+    """Write each parent and stage body to `out`, and name the file in `body_file`."""
+    out.mkdir(parents=True, exist_ok=True)
+    for plan in rendered:
+        stem = pathlib.PurePosixPath(plan["file"]).name.removesuffix(".plan.md")
+        for item, name in [(plan, stem), *((s, f"{stem}.{s['id']}") for s in plan["stages"])]:
+            path = out / f"{name}.md"
+            path.write_text(item["body"] + "\n")
+            item["body_file"] = str(path)
+
+
 def record(
     path: pathlib.Path, parent: int | None, stages: dict[str, int], related: dict[str, list[int]] | None = None
 ) -> None:
@@ -359,6 +373,7 @@ def main() -> int:
     p_render = sub.add_parser("render")
     p_render.add_argument("--repo", required=True)
     p_render.add_argument("--ref", default="main")
+    p_render.add_argument("--bodies", type=pathlib.Path, metavar="DIR")
     p_render.add_argument("plans", nargs="*")
     p_record = sub.add_parser("record")
     p_record.add_argument("plan")
@@ -392,6 +407,12 @@ def main() -> int:
             try:
                 plans.append(check(path))
             except PlanError as err:
+                if args.cmd == "used":
+                    # `used` only narrows the matching candidates, so one
+                    # unrelated broken plan must not stop it; `check` and
+                    # `render` still fail on it.
+                    print(f"plan-issues: skipping {err}", file=sys.stderr)
+                    continue
                 failures.append(str(err))
         if failures:
             print("\n".join(failures), file=sys.stderr)
@@ -409,7 +430,10 @@ def main() -> int:
             print(f"{len(plans)} plans OK, {sum(len(p['stages']) for p in plans)} stages")
             return 0
         plans.sort(key=lambda p: (p["priority"], p["file"]))
-        print(json.dumps({"plans": [render(p, args.repo, args.ref) for p in plans]}, indent=1, ensure_ascii=False))
+        rendered = [render(p, args.repo, args.ref) for p in plans]
+        if args.bodies:
+            write_bodies(rendered, args.bodies)
+        print(json.dumps({"plans": rendered}, indent=1, ensure_ascii=False))
         return 0
     except PlanError as err:
         print(err, file=sys.stderr)

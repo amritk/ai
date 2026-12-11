@@ -9,22 +9,24 @@ Read-only. Never post to GitHub, never approve, never comment.
 
 ## Gathering evidence
 
-Use the GitHub MCP tools (`mcp__github__pull_request_read`); load them with
-ToolSearch `select:mcp__github__pull_request_read` first. If the MCP tools are
-missing, `gh pr view`, `gh pr checks`, `gh api` are acceptable substitutes.
+Use `gh api` REST, reads only (`-X GET`); the GitHub MCP tools are absent and
+`gh pr` is refused in a cloud session. `R` below is `repos/<owner>/<repo>`.
 
 For each PR number you were given:
 
-1. `get`: title, body, author, draft, mergeable_state, additions, deletions,
-   changed_files, created_at, updated_at, base ref, labels.
-2. `get_files` (perPage 100): the changed paths.
-3. `get_check_runs`: CI. Reduce to `passing`, `failing` (name the failing
-   checks), `pending`, or `none`.
-4. `get_reviews`: count approvals; record who has requested changes.
-5. `get_review_comments` (perPage 50): count unresolved threads and keep the
+1. `R/pulls/N`: title, body, author, draft, mergeable_state, additions,
+   deletions, changed_files, created_at, updated_at, base ref, labels, head sha.
+2. `R/pulls/N/files?per_page=100`: the changed paths.
+3. `R/commits/<head sha>/check-runs?per_page=100`: CI. Reduce to `passing`,
+   `failing` (name the failing checks), `pending`, or `none`.
+4. `R/pulls/N/reviews`: count approvals; record who has requested changes.
+5. `R/pulls/N/comments?per_page=100`: count threads (comments with no
+   `in_reply_to_id`; REST cannot tell resolved ones apart, so judge from the
+   replies whether each is still open) for `open_threads`, and keep the
    one to three most important open concerns, especially bug reports from
    review bots.
-6. `get_diff`: read the change. Above roughly 3,000 lines, skim the files that
+6. `R/pulls/N` with `-H 'Accept: application/vnd.github.diff'`, saved to a
+   file: read the change. Above roughly 3,000 lines, skim the files that
    matter most (services, core packages, migrations, auth, infra, CI workflows)
    rather than everything. Look for DB migrations, auth or permission changes,
    infra and CI changes, deletions of data, public API or SDK changes,

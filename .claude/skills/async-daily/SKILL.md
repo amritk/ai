@@ -8,11 +8,8 @@ allowed-tools:
   - Bash(git log:*)
   - Bash(git status:*)
   - Bash(git remote:*)
-  - Bash(gh:*)
-  - ToolSearch
+  - Bash(gh api:*)
   - AskUserQuestion
-  - mcp__github__get_me
-  - mcp__github__search_pull_requests
 ---
 
 # async-daily
@@ -34,8 +31,8 @@ Invoke with `/async-daily [days] [flags]`. A bare number is the window in days
 ## Phase 1: Resolve whose work this is
 
 The identity that matters is the **GitHub login**, because PR authorship is what
-this skill groups by. Take it from `--author`, else `mcp__github__get_me`
-(`login`), else the `origin` remote of the current repo.
+this skill groups by. Take it from `--author`, else `gh api -X GET user --jq
+.login`, else the `origin` remote of the current repo.
 
 **Never take the author from `git config user.email`.** In an agent session that
 is the *agent's* identity (`noreply@anthropic.com`), so trusting it produces a
@@ -46,17 +43,21 @@ skill wrong.
 
 ### GitHub is the primary source
 
-Load the tools if needed: ToolSearch
-`select:mcp__github__search_pull_requests,mcp__github__get_me`. Then two
-searches, with `<since>` as an ISO timestamp (`2026-09-09T00:00:00Z`):
+Two searches through `gh api` REST (`pickup` → "Writing to GitHub"; the
+GitHub MCP tools are absent and `gh pr` is refused in a cloud session), with `<since>`
+as an ISO timestamp (`2026-09-09T00:00:00Z`):
 
 ```
-author:<login> is:merged merged:>=<since>     → done
-author:<login> is:open updated:>=<since>      → doing
+is:pr author:<login> is:merged merged:>=<since>     → done
+is:pr author:<login> is:open updated:>=<since>      → doing
 ```
 
-Ask for `number`, `title`, `repository_url`, `draft`, `created_at`,
-`updated_at` only. Page until `total_count` is covered.
+```bash
+gh api -X GET search/issues -f q='<query>' -f per_page=100 -f page=1 \
+  --jq '.total_count, (.items[] | {number, title, repository_url, draft, created_at, updated_at})'
+```
+
+Keep only those fields. Page until `total_count` is covered.
 
 Going through GitHub rather than git is not a convenience — it is what makes the
 answer correct:
@@ -66,9 +67,6 @@ answer correct:
   author-matched `git log`.
 - **It covers repos that are not checked out.** A day's work routinely spans
   more repos than the workspace has clones, and those would silently vanish.
-
-`gh pr list --author <login> --state merged --json ...` is the fallback if the
-MCP tools are unavailable.
 
 ### git supplies what GitHub cannot see
 

@@ -17,7 +17,7 @@ Invoke with `/pr-merge` on the branch that holds the work, or `/pr-merge <pr>` f
 
 Skip to step 2 when a PR was given.
 
-1. **House rules.** Read the repo's `CLAUDE.md`. Its commit, branch, and attribution rules apply to everything below.
+1. **House rules.** Read the repo's `CLAUDE.md` (and `AGENTS.md`) before the first commit. Its commit, branch, and attribution rules apply to everything below: where it forbids attribution, no commit trailer, session link or footer goes in, whatever the session's attribution reminder says, and the PR body goes from a file with `-F body=@<file>` (`pickup` → "Writing to GitHub"). Last week the first commit of about thirty sessions was blocked by a repo hook over this and had to be redone.
 2. **Branch.** Resolve `owner/repo` and the default branch from `origin`. On the default branch, create the branch this session was told to develop on (or a descriptive one) and move the work there. Never push to the default branch.
 3. **Commit.** If `git status` shows uncommitted work, commit it in the repo's commit format. Commit only this session's work. Never commit secrets or local settings (`.env`, credentials, `.claude/settings.local.json`); leave them out and say so.
 4. **Push** with `git push -u origin <branch>`. If the push is rejected because the remote has commits you lack, merge them in (`git fetch origin <branch> && git merge --no-edit FETCH_HEAD`) and push again. Never force-push.
@@ -29,4 +29,4 @@ If nothing differs from the default branch, there is nothing to ship: say so and
 
 Invoke the `pr-land` skill with `<pr> --review --archive`, dropping `--review` for `--no-review` and `--archive` for `--keep`. Pass along what the user asked the review to look for, if anything. From here `pr-land` handles the review, fixing red CI and merge conflicts, feedback, the merge gate, the merge, and the archive. Do not duplicate any of it here.
 
-The user typing `/pr-merge` is the request to archive that `pr-land --archive` needs, so archive this session once the PR merges, even inside a longer conversation. If the PR does not merge, `pr-land` keeps the session and reports why.
+The user typing `/pr-merge` is the request to archive that `pr-land --archive` needs, so archive this session once the PR merges, even inside a longer conversation. If the PR does not merge, `pr-land` keeps the session and reports why. When another session started this one and is waiting to hear the outcome, message it before the archive as `pickup` → "Other sessions" says: `get_session` once, and if it is gone, send nothing and say so in the report.

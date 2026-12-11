@@ -284,6 +284,19 @@ class RenderTest(PlanTestCase):
         self.assertEqual(first["related"], [3, 4])
         self.assertIn("**Also resolves:** #3, #4", first["body"])
 
+    def test_render_bodies_writes_each_body_to_its_named_file(self) -> None:
+        self.write("demo.plan.md")
+        out = self.root / "bodies"
+
+        result = self.run_cli("render", "--repo", "acme/app", "--bodies", str(out))
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        (parent,) = json.loads(result.stdout)["plans"]
+        files = [parent["body_file"], *(s["body_file"] for s in parent["stages"])]
+        self.assertEqual([pathlib.Path(f).name for f in files], ["demo.md", "demo.first.md", "demo.second.md"])
+        for item in [parent, *parent["stages"]]:
+            self.assertEqual(pathlib.Path(item["body_file"]).read_text(), item["body"] + "\n")
+
 
 class UsedTest(PlanTestCase):
     def test_used_lists_every_number_the_plans_name(self) -> None:
@@ -296,6 +309,18 @@ class UsedTest(PlanTestCase):
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout), [3, 4, 9, 12])
+
+    def test_used_skips_an_unparseable_plan_with_a_warning(self) -> None:
+        # Regression: one unrelated plan with bad YAML (it named a `priority:`)
+        # made `used` exit 1 and print nothing, which stopped the matching step.
+        self.write("demo.plan.md", PLAN.replace("priority: 20\n", "priority: 20\nissue: 9\n"))
+        self.write("broken.plan.md", "---\npriority: 1\nname: [unclosed\n---\n")
+
+        result = self.run_cli("used")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), [9])
+        self.assertIn("skipping .claude/plans/broken.plan.md: frontmatter is not YAML", result.stderr)
 
 
 class HelperTest(unittest.TestCase):
