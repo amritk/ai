@@ -95,7 +95,7 @@ Short — the template below and nothing more:
 
 All work is staged; nothing was committed.
 Commit trailer: Verified: plan-execute ({consensus after N loops | cap hit, K open | stalemate, K open})
-Run report: {artifact URL, or the HTML path when the Artifact tool is unavailable}
+Run report: {artifact URL, or the HTML path when the session has no artifact tool}
 ```
 
 ## Phase 5: Publish the run report
