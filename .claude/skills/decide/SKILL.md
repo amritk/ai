@@ -1,6 +1,6 @@
 ---
 name: decide
-description: Work through every GitHub issue waiting on the owner — every stage and plan labelled `needs-decision` — by asking the owner each question in a selection prompt with the context, options and a recommendation, then recording the answer on the issue and relabelling it so agents can build it. Backlog plans are not signed off here; they are approved when someone picks them up. Use for "/decide", "what's waiting on me", "answer the open questions", or as the standing decisions session (`/decide --watch`) that asks whenever something new needs an answer.
+description: Ask the owner every open question on issues labelled `needs-decision`, one prompt at a time, and record each answer on its issue. Use for "/decide", "what's waiting on me", "answer the open questions", or `/decide --watch` as the standing decisions session.
 argument-hint: "[#issue ...] [--batch] [--watch] [--unwatch]"
 allowed-tools:
   - Read

@@ -1,6 +1,6 @@
 ---
 name: debug
-description: Find and fix the root cause of a bug, failing test, or flaky test by reproducing it first, localising it with evidence, testing one hypothesis at a time, and pinning the fix with a regression test. Use when asked to "fix this bug", "why does X fail", "this test is failing", "CI is red on my branch", "debug this", or "this is flaky", and whenever a fix is about to be written for a failure nobody has reproduced yet.
+description: 'Root-cause a bug, failing test or flaky test: reproduce, localise, test one hypothesis at a time, pin the fix with a test. Use for "fix this bug", "why does X fail", "CI is red", "debug this", "this is flaky", or before writing a fix for a failure nobody has reproduced.'
 argument-hint: "[failing command, test name, error text, or issue link] [--no-fix]"
 allowed-tools:
   - Read

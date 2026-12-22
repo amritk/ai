@@ -1,6 +1,6 @@
 ---
 name: pr-triage
-description: Review every open, non-draft pull request in a GitHub repository and publish a triage page that gives each one a plain-language summary, CI and review state, and a Low / Medium / High / Critical risk rating, with a "start here" list of the PRs that most need a careful reviewer. Use whenever someone asks to go through the open PRs, summarise the PR queue, rate or rank PRs by risk, find which PRs are safe to merge or need attention, or wants a PR dashboard or report, even if they do not say "triage" or "risk".
+description: Publish one page that summarises and risk-rates every open pull request, with a "start here" list. Use when asked to go through the open PRs, rank them by risk, or find which are safe to merge or need attention.
 argument-hint: "[owner/repo] [--include-drafts] [extra focus notes]"
 allowed-tools:
   - Read

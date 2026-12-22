@@ -36,7 +36,16 @@ BUILTIN_AGENTS = {"general-purpose", "Explore", "Plan"}
 
 # Claude Code's documented limit for a skill description in listings.
 DESCRIPTION_MAX = 1536
+# With many skills installed the listing shows only the start of each
+# description, so what a skill is for has to be said there.
+TRIGGER_RE = re.compile(r"\buse (?:\w+ ){0,3}(?:when|whenever|for)\b", re.I)
+TRIGGER_WITHIN = 200
+# 5,000 tokens at the ~3.7 characters a token these files run to.
+BODY_MAX = 18_500
 AGENT_MODELS = {"sonnet", "opus", "haiku", "fable", "inherit"}
+# A dated model id keeps working after its successor ships, so nothing breaks
+# and nobody notices the agents are a generation behind. Aliases move by themselves.
+PINNED_MODEL_RE = re.compile(r"\bclaude-(?:(?:sonnet|opus|haiku|fable)-\d[\d-]*|\d[\d-]*-(?:sonnet|opus|haiku)(?:-\d+)?)\b")
 EFFORTS = {"low", "medium", "high", "xhigh", "max"}
 COLORS = {"red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"}
 
@@ -71,9 +80,54 @@ def frontmatter(path: pathlib.Path) -> dict[str, str] | None:
             fields[key] = "" if value in ('""', "''") else value
         elif key and line.startswith((" ", "\t")):
             # A folded or indented continuation of the previous scalar, or a
-            # list item; comments carry nothing worth keeping.
-            fields[key] = f"{fields[key]} {line.split('#', 1)[0].strip()}".strip()
+            # list item. Only a list's comments are dropped: in a quoted
+            # description `#` is text ("/feature #123").
+            text_part = line.strip()
+            if text_part.startswith(("#", "- ")):
+                text_part = text_part.split("#", 1)[0].strip()
+            fields[key] = f"{fields[key]} {text_part}".strip()
     return fields
+
+
+def check_plain_description(path: pathlib.Path) -> None:
+    """An unquoted description cannot hold `: ` or ` #`.
+
+    `: ` is not valid YAML: Claude Code reads it anyway, but stricter readers
+    (GitHub's preview, skill uploads, PyYAML) reject the whole frontmatter.
+    ` #` is worse, because it is valid and starts a comment: everything after
+    `"/feature #123"` disappears from the listing without an error.
+    """
+    match = re.search(r"^description:[ \t]*(.*(?:\n[ \t]+.*)*)", path.read_text(), re.M)
+    value = match.group(1).strip() if match else ""
+    if value and value[0] not in "\"'|>":
+        if re.search(r":(?:\s|$)", value):
+            errors.append(f"{path.relative_to(ROOT)}: description has an unquoted ': ', which is not valid YAML; quote it")
+        if re.search(r"\s#", value):
+            errors.append(f"{path.relative_to(ROOT)}: description has an unquoted ' #', which cuts it off there; quote it")
+
+
+def check_trigger_early(path: pathlib.Path, description: str) -> None:
+    """The words that trigger a skill have to survive a shortened listing."""
+    match = TRIGGER_RE.search(description)
+    if not match or match.start() > TRIGGER_WITHIN:
+        errors.append(
+            f"{path.relative_to(ROOT)}: description has no 'Use when' or 'Use for' in its first "
+            f"{TRIGGER_WITHIN} characters, where a shortened listing would keep it"
+        )
+
+
+def check_body_length(path: pathlib.Path) -> None:
+    body = path.read_text().split("\n---", 1)[-1]
+    if len(body) > BODY_MAX:
+        errors.append(
+            f"{path.relative_to(ROOT)}: body is {len(body)} characters (max {BODY_MAX}); Claude Code keeps only a "
+            "skill's first 5,000 tokens after a compaction, so move detail into references/"
+        )
+
+
+def check_pinned_models(path: pathlib.Path) -> None:
+    for model in sorted(set(PINNED_MODEL_RE.findall(path.read_text()))):
+        errors.append(f"{path.relative_to(ROOT)}: pins model '{model}'; use an alias ({', '.join(sorted(AGENT_MODELS - {'inherit'}))}) so upgrades reach it")
 
 
 def list_items(value: str) -> list[str]:
@@ -159,6 +213,12 @@ for skill in skills:
             errors.append(f"{rel}: points at missing '{ref}'")
     check_links(skill)
     check_spawns(skill, agent_names)
+    check_plain_description(skill)
+    check_body_length(skill)
+    if fields.get("description"):
+        check_trigger_early(skill, fields["description"])
+    for doc in sorted(skill.parent.rglob("*.md")):
+        check_pinned_models(doc)
 
     # The other direction: a bundled file nothing mentions is dead weight, and
     # usually means a rename left the skill pointing somewhere else.
@@ -180,8 +240,9 @@ for agent in agent_files:
     if not fields.get("description"):
         errors.append(f"{rel}: no description (it is how the orchestrator picks the agent)")
     model = fields.get("model")
-    if model and model not in AGENT_MODELS and not model.startswith("claude-"):
-        errors.append(f"{rel}: model '{model}' is neither an alias {sorted(AGENT_MODELS)} nor a claude-* id")
+    # A pinned claude-* id is reported by check_pinned_models, with its own remedy.
+    if model and model not in AGENT_MODELS and not PINNED_MODEL_RE.fullmatch(model):
+        errors.append(f"{rel}: model '{model}' is not an alias {sorted(AGENT_MODELS)}")
     if "effort" in fields and fields["effort"] not in EFFORTS:
         errors.append(f"{rel}: effort '{fields['effort']}' is not one of {sorted(EFFORTS)}")
     if "color" in fields and fields["color"] not in COLORS:
@@ -191,6 +252,8 @@ for agent in agent_files:
             errors.append(f"{rel}: tools lists 'Task'; the subagent tool is 'Agent'")
     check_links(agent)
     check_spawns(agent, agent_names)
+    check_plain_description(agent)
+    check_pinned_models(agent)
 
 # Findings flow collector -> verifier, and the verifier settles severity on the
 # collector's scale; two copies of that scale that disagree make it re-rate

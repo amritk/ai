@@ -1,6 +1,6 @@
 ---
 name: steward
-description: The rules a session follows while it watches a pull request and acts on its CI and review events — compare every shard's skip count with the default branch before calling it green, one re-run per failing check per head, one push per batch of fixes, never close, reopen or merge a bot or release PR on its own, merge only at the exact head it verified with the squash body copied from the PR description, the repo's attribution rule, and events plus one send_later instead of polling. Use for "watch this PR", "babysit this PR", "steward this PR", and before acting on any PR activity event (a CI result, a review, a comment) that wakes the session. Driving a PR all the way to merged is /pr-land; this is the short rule set it and every watching session share.
+description: The rules for a session that watches a pull request and acts on its CI and review events. Use for "watch this PR", "babysit this PR", "steward this PR", and before acting on any PR event that wakes the session. /pr-land is the version that merges.
 ---
 
 # steward

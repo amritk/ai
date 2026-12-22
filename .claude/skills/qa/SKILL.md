@@ -1,6 +1,6 @@
 ---
 name: qa
-description: Run a QA pass on a web feature in a real browser — drive it through Claude in Chrome (or a Playwright fallback), execute the checks the caller asked for plus the ones a tester would add, reproduce every failure before reporting it, and publish a linked QA report artifact with a verdict, findings, evidence, and what was not covered. Use for "/qa", "QA this feature", "test this in the browser", "check that these things still work", "smoke test the app", "does this flow work", "verify this before I ship", or when handed a feature description, a checklist, a PR, or a staging URL to exercise by hand.
+description: Test a web feature in a real browser, reproduce every failure, and publish a report with a verdict and evidence. Use for "/qa", "QA this", "test this in the browser", "smoke test the app", "does this flow work", or "verify this before I ship".
 argument-hint: "[feature, checklist, or checklist file] [--url <base url>] [--driver chrome|playwright|auto] [--depth smoke|standard|deep] [--no-publish]"
 allowed-tools:
   - Read

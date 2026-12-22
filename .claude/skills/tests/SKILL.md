@@ -1,22 +1,19 @@
 ---
 name: tests
-description: Write clear, maintainable Vitest and Playwright tests — precise assertions, consistent naming and structure, minimal mocking, and behavioral coverage — and run them scoped correctly through the repo's task runner. Use when adding or reviewing any .test.ts or .spec.ts file, or when deciding how to run a suite for a package you changed.
+description: House rules for Vitest and Playwright tests, and for running them scoped through the repo's task runner. Use when adding or reviewing a .test.ts or .spec.ts file, or deciding how to run a changed package's suite.
 ---
 
-# Writing tests
+# Tests
 
-Write tests that are clear, maintainable, and thorough. Optimize for readability and reliability. Tests should be easy to understand and cover both typical use cases and edge cases.
+The house rules for Vitest and Playwright. Where the repo's own guidance disagrees, it wins.
 
-## Essentials
-
-- Always scope a run to the package you touched, and go through the repo's task runner from the repository root — never `cd` into a package to run its script directly (see [Running tests](#running-tests)).
-- Use Vitest; always import `describe`, `it`, and `expect` explicitly (no globals).
-- Name test files `name.test.ts`, placed next to the file under test, with a top-level `describe()` matching the file name.
-- Do not start test descriptions with "should" (`it('generates a slug')`, not `it('should generate a slug')`).
-- Minimize mocking; prefer refactoring toward pure functions.
-- For Vue components, assert behavior — not DOM structure or Tailwind classes.
-- Playwright is for limited end-to-end testing only (`/playwright/test/`, `*.spec.ts`); do not run the e2e suites unless explicitly asked.
-- A test you have never seen fail proves nothing. Watch each new test fail once, for the right reason (see [See it fail once](#see-it-fail-once)).
+- Import `describe`, `it` and `expect` from `vitest`. No globals.
+- `name.test.ts` sits next to `name.ts`, with a top-level `describe('name')` and a nested `describe` per function.
+- Descriptions state the behaviour and never start with "should": `it('generates a slug from the title')`.
+- Mock only what you cannot avoid. Prefer refactoring toward a pure function.
+- For Vue components, assert behaviour, not DOM structure or Tailwind classes.
+- Playwright (`*.spec.ts`) is for a small number of end-to-end flows. Do not run those suites unless asked.
+- A comment on a test says why the test exists.
 
 ## Running tests
 
@@ -46,48 +43,12 @@ In a turbo repo, check `turbo.json` before assuming: only tasks declared under
 `tasks` go through turbo. Everything else keeps its plain form
 (`pnpm --filter <package> test:e2e`, `pnpm check`, and so on).
 
-## Setup
-
-- Use Vitest for most tests. Vitest is our primary testing framework.
-- No globals. Always explicitly import `describe`, `it`, and `expect` from vitest in every test file.
-- File naming conventions:
-  - Unit/integration test files end with `.test.ts`.
-  - Each test file matches the name of the file it tests. Example: if the code is in `custom-function.ts`, the test file should be named `custom-function.test.ts`.
-  - The test file is located in the same folder as the file under test. This keeps code and tests closely related, improving discoverability and maintainability.
-- Minimize mocking. Only mock when absolutely necessary. Prefer refactoring the code under test to make mocking unnecessary. Aim for simpler, pure functions that are easier to test without mocks.
-- Every test file has a top-level `describe()`.
-  - The top-level `describe()` matches the file name under test. Example: `describe('custom-function')` for `custom-function.test.ts`.
-  - Inside this `describe()`, you can add nested `describe()` blocks if you are testing multiple functions or distinct features.
-  - Deeper nesting is fine if it improves clarity.
-  - Use `it()` for individual tests.
-  - Keep descriptions concise and direct.
-  - Do not start with "should".
-    - ✅ `it('generates a slug from the title')`
-    - ❌ `it('should generate a slug from the title')`
-
-## Testing Vue components
-
-- Do not rely on markup for assertions.
-- Avoid testing the exact structure of the DOM unless necessary.
-- Do not rely on Tailwind CSS classes in assertions.
-- Focus on testing behavior, outputs, and user interactions instead of implementation details.
-
-## Playwright tests
-
-- Use Playwright for limited end-to-end testing.
-- Playwright tests live in `/playwright/test/`.
-- Files end with `.spec.ts`.
-- Be selective. We intentionally limit the number of Playwright tests to avoid maintenance overhead.
-- Do not run Playwright suites (`test:e2e`, `test:e2e:ci`, `test:e2e:update`) unless explicitly asked — they are slow and resource-hungry. Verify with the package's scoped unit tests and type check instead (see [Running tests](#running-tests)).
-
 ## Visual snapshots
 
-Visual tests are `*.e2e.ts` with baselines committed next to them. Two things about how they render are not visible from the config, and both have been measured:
+Check how the repo's config reaches the browser before you touch a baseline or a flag:
 
-- **Baselines can be generated on any machine.** Every suite reaches the browser through a pinned Playwright runner container over `PW_TEST_CONNECT_WS_ENDPOINT`, so the fonts, freetype, and Chromium are the image's and the host contributes nothing but instruction execution. An arm64 Mac running the amd64 image emulated produces the same bytes as the amd64 CI runner. Harvesting `-actual.png` out of a CI report is a convenience, not a correctness requirement, and a local render is not suspect for being local.
-- **`launchOptions` in these configs do nothing.** Connecting to a browser server is not launching one: Playwright's connect path passes only `{ wsEndpoint, headers, exposeNetwork }`, and the container's browser was already started with no arguments. Chromium flags added to a `playwright.config.ts` here are silently dropped — including ones that look load-bearing. If you need a flag to apply, the browser has to be launched rather than connected to, and then local and CI must both do it the same way or their baselines diverge.
-
-Before adding a Chromium flag on the theory that it stabilises rendering, prove it changes anything: pass something unmissable (`--blink-settings=minimumFontSize=30`) and check the screenshot actually moved.
+- **Connecting is not launching.** When the suite connects to a pinned browser container (`PW_TEST_CONNECT_WS_ENDPOINT`), the image supplies the fonts and Chromium, so a baseline generated on any machine is valid. `launchOptions` in that config are silently ignored.
+- **Prove a flag does something** before adding it to steady rendering: pass one with an unmissable effect (`--blink-settings=minimumFontSize=30`) and check that the screenshot moved.
 
 ## Property tests
 
@@ -123,42 +84,3 @@ When someone planted 92 single-edit bugs in code that had passing checks, the 7 
 - **Assert every field the call changes.** When a function returns or updates several fields, a test that checks only the one it cares about lets a wrong value in another field through. For each field the call changes, assert it, or assert that it stayed the same.
 - **Say how a refusal fails.** Code can refuse bad input by throwing, or by returning the input unchanged. A test that checks only "the bad value did not get in" passes when the code silently does nothing, too. Assert the refusal the code promises: `expect(() => apply(x)).toThrow(...)` for a throw, or `const before = structuredClone(state)` and then `expect(apply(state, x)).toEqual(before)` for an unchanged result. Compare with a copy taken before the call: if `apply` changes `state` in place and returns it, `toEqual(state)` compares the object with itself and always passes.
 - **Keep a few whole-result tests.** Field-by-field assertions only check the fields someone thought of. A few tests that compare the entire result with a literal (`toEqual({ ... })`) catch a field nobody thought to check.
-
-## Style and best practices
-
-- Clarity first. Write tests that are easy to read and understand, even for someone unfamiliar with the code.
-- Think like a QA engineer.
-  - Cover all important code paths.
-  - Test both the happy path and error handling.
-  - Add tests for edge cases and potential failure scenarios.
-- Comments are welcome when they add value.
-  - Use comments to explain why a test exists, not what it is doing.
-  - Avoid repeating what the code already makes obvious.
-
-## Example test file structure
-
-```
-/src
-  /lib
-    custom-lib.ts
-    custom-lib.test.ts
-```
-
-```ts
-import { describe, it, expect } from 'vitest'
-import { generateSlug } from './custom-lib'
-
-describe('custom-lib', () => {
-  describe('generateSlug', () => {
-    it('generates a slug from the title', () => {
-      const result = generateSlug('Hello World')
-      expect(result).toBe('hello-world')
-    })
-
-    it('handles empty input gracefully', () => {
-      const result = generateSlug('')
-      expect(result).toBe('')
-    })
-  })
-})
-```
