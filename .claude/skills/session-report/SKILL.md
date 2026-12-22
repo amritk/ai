@@ -1,6 +1,6 @@
 ---
 name: session-report
-description: Publish what was done in this session as a linked Claude artifact — a run report the person who was not watching, or the PR reviewer, can read once: what was asked, what changed, what was verified, what was found and fixed, and what still needs a human. Use for "/session-report", "write up what you did", "publish a report", "send me a summary I can share", when handing work over, and at the end of /plan-execute and /feature. Reads the session's own record and git; never invents progress.
+description: 'Publish what this session did as one shareable page: asked, changed, verified, found, and still needing a human. Use for "/session-report", "write up what you did", "publish a report", or when handing work over. Built from the session''s record and git, never invented.'
 argument-hint: "[title] [--for <plan path | pr number | branch>] [--issue <owner/repo#N>] [--no-publish]"
 allowed-tools:
   - Read
@@ -42,9 +42,9 @@ Collect what exists; skip what does not.
 1. **Scope.** `git rev-parse --abbrev-ref HEAD`, the `origin` remote as `owner/repo`, and the merge-base with `origin/main` (fall back to `main`). `git diff --numstat <base>` over the working tree is the change set; `git status --porcelain` adds untracked files. If HEAD is main and the tree is clean, the report is about something other than code (a review, a triage, a debugging diagnosis) and the diff sections are left out.
 2. **The ask.** What the user asked for, in one or two sentences, in their words where possible.
 3. **The plan**, when one was executed (`--for` a plan path, or the plan `/plan-execute` ran): every todo with its final status, grouped by stage with the stage goal; the reason beside each cancelled todo; the commands from its `## Verification` section with their results.
-4. **The review loop**, when `/check-iterate` or `/plan-execute` ran: the ledger, one row per loop (found, confirmed, refuted, undecided, fixed, regression tests added), and every finding that reached verification with title, `file:line`, dimension, severity, the verifier's verdict, the collector's claim, and either the refutation or the fix in one sentence plus the regression test as `path::name`.
+4. **The review loop**, when `/check-iterate` or `/plan-execute` ran: one row per pass (found, confirmed, dropped, fixed, regression tests added), and every finding with title, `file:line`, dimension, severity, how it was settled (a failing test, a traced input, a `verifier`'s verdict), and either why it was dropped or the fix in one sentence plus the regression test as `path::name`.
 5. **Verification outside a plan**: any test, type-check, lint, or build command run this session and how it came out, including the ones that failed and were fixed.
-6. **Open items**: the `skipped` ledger, findings still open when a loop ended, questions the user has not answered, anything you could not verify — each with `file:line` where it applies and what would settle it.
+6. **Open items**: findings set aside for a human or still open when the review ended, questions the user has not answered, anything you could not verify — each with `file:line` where it applies and what would settle it.
 7. **Links**: the repo (`https://github.com/<owner>/<repo>`), the branch (`.../compare/main...<branch>`), and the pull request if one exists for the branch (`gh api -X GET "repos/<owner>/<repo>/pulls?head=<owner>:<branch>&state=all"`, its `html_url`, `title` and `number`; `pickup` → "Writing to GitHub"). Only link what you derived; never guess a URL.
 
 ## Phase 2: Write the page
@@ -53,12 +53,12 @@ Load the `artifact-design` skill and follow it. This is a utilitarian document: 
 
 Sections, in this order, leaving out any that are empty:
 
-1. **Header** — the title, the repo and branch (linked), the base SHA, the date, and the outcome in one phrase: consensus after N loops, loop cap hit, plan complete with N cancelled, diagnosis only, and so on.
-2. **At a glance** — a short row of numbers: todos completed of total, verification passed of total, loops, confirmed findings fixed of confirmed, files changed, items needing a human. Numbers only; detail lives below.
+1. **Header** — the title, the repo and branch (linked), the base SHA, the date, and the outcome in one phrase: clean after N passes, stopped at the cap, plan complete with N cancelled, diagnosis only, and so on.
+2. **At a glance** — a short row of numbers: todos completed of total, verification passed of total, review passes, confirmed findings fixed of confirmed, files changed, items needing a human. Numbers only; detail lives below.
 3. **What was asked** — the ask, and any scope decision made along the way (what was deliberately left out and why).
 4. **Plan** — the todo checklist by stage, with cancellation reasons.
 5. **Verification** — command, result, one-line note.
-6. **Check loop** — the ledger table, then the findings grouped by loop. Refuted findings stay on the page, visually quieter: they are the evidence the loop did its job.
+6. **Check loop** — the table of passes, then the findings grouped by pass. Dropped findings stay on the page, visually quieter: they are the evidence the review did its job.
 7. **Needs a human call** — the section the reader acts on; make it stand out.
 8. **Files changed** — one row per path with additions and deletions.
 9. **Notes** — coverage gaps, untracked files, commands that could not run, anything a reviewer should know before reading the diff.
