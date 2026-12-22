@@ -54,6 +54,8 @@ You are verifying findings another reviewer made against PR #{n} at {head SHA}.
 For each finding below, independently settle it, with your three verdicts:
 CONFIRMED, REFUTED or UNDECIDED.
 
+The diff base is origin/{default branch}, and the diff is in {scratchpad}/pr-{n}-{short sha}.diff.
+The PR is not checked out: read every file with `git show {head SHA}:<path>`.
 {numbered findings: dimension, file:line, evidence quote, claimed failure, blocking}
 
 Return one verdict block per finding in your defined output format, and add to
