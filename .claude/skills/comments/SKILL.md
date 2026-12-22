@@ -27,11 +27,11 @@ Avoid comments that merely label obvious compiler stages or repeat the code.
 
 ## Required comments for agent-written code
 
-Agent-authored code must include comments where intent is not obvious. Before finishing a code change, audit the diff for missing comments and fix gaps.
+Agent-authored code must include comments where intent is not obvious. Before finishing a code change, read the diff once for both faults: intent left unexplained, and comments that only restate the code.
 
 Required:
 
-- Useful JSDoc on every new function an agent adds, including local helpers. Keep it intent-focused; explain why the helper exists or what relationship/fallback it preserves rather than restating the implementation.
+- JSDoc on a new function when its name and signature do not already say why it exists: the relationship or fallback it preserves, a constraint, a surprising result. A small local helper that reads clearly on its own needs none.
 - JSDoc on changed exported types, interfaces, functions, classes, enums, and public constants unless the declaration is a narrow re-export or the intent is completely obvious from the name and type.
 - A short why-comment before non-trivial control flow, fallback behavior, normalization, escaping, code generation, pagination, streaming, auth, or path-safety logic.
 - Comments for generated SDK behavior that affects public API, auth, pagination, streaming, paths, serialization, errors, retries, or runtime options.
@@ -63,7 +63,7 @@ Not acceptable:
 - Comment on types when their purpose is not obvious.
 - Explain relationships between types when they are not clear.
 - Document utility types or generic types when their intent is non-obvious.
-- Use JSDoc for every new function an agent adds, and for exported types and public functions when the intent is not immediately obvious.
+- Use JSDoc for exported types and functions, new ones included, when the intent is not immediately obvious.
 - Keep short JSDoc comments on one line when the whole comment fits comfortably, such as `/** Context required to build generated code samples for one SDK target. */`.
 - Leave TODO comments only for genuinely temporary solutions and include enough context to remove them later.
 
