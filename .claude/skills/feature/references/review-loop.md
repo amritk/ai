@@ -47,21 +47,21 @@ Never pass refuted or disputed findings, or anything the worker said about them:
 
 **Dedupe before verifying.** Add the PR's bot comments not yet in the log (`merge-gate.md`, **Feedback on the PR**) to the collectors' findings, so a bot's finding rides the round it arrived in rather than waiting for convergence. Merge them all on `file:line` + root cause, then drop any that match the PR's `rejected` ledger, logging a dropped bot comment `feedback <id> bot refuted` there and then. Log each other bot comment `feedback <id> bot confirmed` or `bot refuted` once the verifier rules, and reply to a refuted one as `merge-gate.md` says. Only what is left goes to a verifier. A known false positive costs nothing to drop here and a full verification to drop later.
 
-**2. Verify.** Every remaining finding gets an independent refutation pass before it reaches the worker, by the same `subagent_type: "verifier"` agent `/check-iterate` uses — one per group of findings, defaulting to REFUTED unless it can trace the failure itself. The agent already defines its own mandate and output format, so the prompt only supplies the findings:
+**2. Verify.** Every remaining finding gets an independent refutation pass before it reaches the worker, by the same `subagent_type: "verifier"` agent `/check-iterate` uses — one per group of findings, confirming only what it can trace itself. The agent already defines its own mandate and output format, so the prompt only supplies the findings:
 
 ```
 You are verifying findings another reviewer made against PR #{n} at {head SHA}.
-For each finding below, independently confirm or refute it — read the cited code
-yourself, chase the claimed failure, and default to REFUTED unless the evidence
-actually holds up.
+For each finding below, independently settle it, with your three verdicts:
+CONFIRMED, REFUTED or UNDECIDED.
 
 {numbered findings: dimension, file:line, evidence quote, claimed failure, blocking}
 
-Return, per finding: CONFIRMED or REFUTED, one line of independent evidence
-(file:line + quote), and for a confirmed finding whether it is blocking — a
-concrete correctness, soundness, security, scope or gate failure — or
-non-blocking. Nothing else. No fixes, no plan.
+Return one verdict block per finding in your defined output format, and add to
+each CONFIRMED or UNDECIDED one whether it is blocking (a concrete correctness,
+soundness, security, scope or gate failure) or non-blocking. No fixes, no plan.
 ```
+
+CONFIRMED findings go into the batch (step 3) and REFUTED ones into `rejected`. An UNDECIDED blocking finding goes into `skipped` with the verifier's note on what would settle it, so it holds the merge for a human call; an UNDECIDED non-blocking one is logged and dropped.
 
 This pass is what makes autonomous merge defensible. Without it the worker spends its rounds chasing plausible-sounding findings that no one checked, and the round budget burns on noise.
 
@@ -92,7 +92,7 @@ Carried in the tracking issue per PR, and consulted before every round:
 
 - **`rejected`** — findings the verification pass refuted, with the refutation. Never re-raised, never re-sent, never re-verified. A collector that finds one again in a later round has it dropped silently during dedupe, before the verify step. Without this ledger the loop cannot terminate: the same false positive resurfaces every round until the budget is gone.
 - **`disputed`** — findings the worker pushed back on in one line rather than fixing. Re-verified once by a fresh pass; if the refutation holds, it moves to `rejected`, and if it does not, it becomes an escalation. Never a third opinion.
-- **`skipped`** — findings that need a human call. They do not block the round, and they do block the merge.
+- **`skipped`** — findings that need a human call, blocking ones the verifier left UNDECIDED included. They do not block the round, and they do block the merge.
 
 Deduplicate on `file:line` + root cause, not on wording — two agents describing the same bug differently is the common case.
 
