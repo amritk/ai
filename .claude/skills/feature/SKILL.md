@@ -95,7 +95,7 @@ Invoke with `/feature [requirements | plan slug | #issue | --next] [flags]`.
 - **GitHub is `gh api`.** The GitHub MCP tools are not there in cloud. Operation names in this skill (`issue_read`, `pull_request_read`, `list_branches`, …) name the REST calls in `references/github-api.md`; the general rules are `pickup` → "Writing to GitHub".
 - **The lead does not write code.** It plans, spawns, reviews, merges, and reports. If the lead finds itself editing a source file, the slicing was wrong — respawn the slice instead.
 - **Autonomous merge is the default outcome, not a licence.** The only human gate is plan acceptance in Phase 1. Everything after it must be gated by machine-checkable facts, which is what `references/merge-gate.md` exists to enumerate.
-- **Agent types.** If the plugin's `run-reconciler`, `pr-adversary` or `verifier` agent type is missing, spawn `general-purpose` with `model: "opus"` and that agent file's body as the prompt, read from `.claude/agents/<name>.md` in the amritk/ai checkout (`add_repo` it if the session has none).
+- **Agent types.** If the plugin's `run-reconciler`, `pr-adversary` or `verifier` agent type is missing, spawn `general-purpose` with `model: "sonnet"` and that agent file's body as the prompt, read from `.claude/agents/<name>.md` in the amritk/ai checkout (`add_repo` it if the session has none).
 
 ## Which file to read when
 
@@ -134,13 +134,13 @@ Check every item in `references/preconditions.md` before touching anything ("Pha
 Skip if a plan slug was given and its file already exists; a run that skips sign-off without `--deadline` takes the deadline sign-off would have proposed (about 2–3h per stage on the critical path, never below 8h), so no run is unbounded. In issue mode, a `ready` parent runs the refinement and skips the stop, and a backlog parent's approval with the owner is the stop.
 
 1. Draft the plan with the **`plan` skill**, into `.claude/plans/<slug>.plan.md`, in the **staged** frontmatter schema. **One stage = one worker = one branch = one PR**, so the stage boundaries *are* the PR boundaries.
-2. Slice for parallelism and against conflict (`references/fan-out.md` → **Slicing rules**). Every stage needs a `goal`, a `verification` line that is a runnable command, and an `Owns:` line of file globs; concurrent stages have disjoint `Owns`. Files every stage only appends to go on one plan-level `Shared (append-only):` list.
+2. Slice for parallelism and against conflict (`references/fan-out.md` → **Slicing rules**). Every stage needs a `goal`, a `verification` line that is a runnable command, and an `Owns:` line of file globs; concurrent stages have disjoint `Owns`. Files every stage only appends to go on one plan-level `Shared (append-only):` list. A purely mechanical stage may carry `Model: sonnet`.
 3. Order stages by dependency. A stage that must land before another is a **merge-order edge**; it blocks the merge, not necessarily the development.
 4. **Pre-flight the slicing** (`references/fan-out.md` → **Pre-flight**): complete stages, resolving globs, disjoint concurrent stages, every needed file owned, every file that pins or enumerates an owned file owned with it, an acyclic graph. Fix failures in the plan and re-run it. Flag at sign-off, next to the stage (in issue mode, in the refined stage-table comment), every stage whose `Owns` matches a sensitive path (`references/merge-gate.md`, condition 7): it ends as a reviewed PR escalated with `sensitive paths: awaiting human merge`, the expected outcome, not a failure. Flag shared numbered registries too. Then review the plan as the `plan` skill's **Review the draft** says, with the requirements as the brief, and re-run the pre-flight if the fixes touched a stage's `Owns`. The review runs here, once the plan is sliced, not when the `plan` skill drafts it in step 1.
 5. **Write the acceptance criteria** — numbered, observable, derived from the requirements and not from the stages, with a screenshot quality bar for visual work (`references/acceptance.md`). Written now, before any code exists, so they cannot be written to match what was built.
 6. Present the plan **and the criteria** and **stop**. This is the one human gate in the run: `AskUserQuestion` for sign-off, an edit, or a cancel. In the same call ask whether merging needs a human (Phase 0), whether the report is published as an artifact or handed over as a file (default: file), and propose the deadline: about 2–3 hours per stage on the critical path (the longest chain of merge-order edges), never below 8 hours, instead of a flat figure. Record the answers in the ledger. Spawn nothing until the plan is accepted.
 
-With `--dry-run`, print the fan-out table (slice, branch, owns, depends-on, verification command), the pre-flight result, and the criteria — then stop here.
+With `--dry-run`, print the fan-out table (slice, branch, owns, model, depends-on, verification command), the pre-flight result, and the criteria — then stop here.
 
 ---
 
@@ -206,7 +206,7 @@ Per `references/merge-gate.md`: in dependency order, one at a time, re-checking 
 
 ## Phase 7: Acceptance
 
-Per `references/acceptance.md`, once every slice is merged or escalated and **before anything is reported as finished**: a **static** pass (one fresh `Agent` rules MET, PARTIAL or NOT MET on each criterion from the merged code, NOT MET without evidence) and a **dynamic** pass (the acceptance session exercises the merged default branch — with `/qa` in a browser, or with small programs and the repo's commands where there is no browser surface — and posts one verdict comment behind `<!-- feature:acceptance -->`). A criterion is MET only when both passes say so. All met and SHIP ends the run; anything else becomes `follow-up` + `needs-decision` issues, one per criterion. Never revert, never open a repair slice, never re-plan. Criteria of an escalated slice are marked `escalated`, not checked.
+Per `references/acceptance.md`, once every slice is merged or escalated and **before anything is reported as finished**: a **static** pass (one fresh `Agent` rules MET, PARTIAL or NOT MET on each criterion from the merged code, NOT MET without evidence) and a **dynamic** pass (the acceptance session, on Sonnet, exercises the merged default branch — with `/qa` in a browser, or with small programs and the repo's commands where there is no browser surface — and posts one verdict comment behind `<!-- feature:acceptance -->`). A criterion is MET only when both passes say so. All met and SHIP ends the run; anything else becomes `follow-up` + `needs-decision` issues, one per criterion. Never revert, never open a repair slice, never re-plan. Criteria of an escalated slice are marked `escalated`, not checked.
 
 ---
 

@@ -120,6 +120,25 @@ pass: both versions raised the same real edge cases, and the inline one ran the
 tests and probed inputs too, but did not turn speculative inputs (`None`
 titles, wish-list tests) into todos. Re-run before moving the line again.
 
+**Agents that read run on Sonnet 5.6, not Opus 5.6.** Each agent alone, in one repo
+holding all 11 fixtures at once (9 planted bugs). `checker` reviewed the whole diff;
+`verifier` judged 20 claims, the 9 real bugs mixed with 11 plausible false ones:
+
+| agent model (effort) | `checker`: bugs found | cost, time | `verifier`: wrong verdicts | cost, time |
+| --- | --- | --- | --- | --- |
+| Sonnet 5.5 (medium) | 36/36 | $0.10, 27 s | 0/80 | $0.08, 20 s |
+| Sonnet 5.6 (medium) | 36/36 | $0.16, 34 s | 0/80 | $0.15, 30 s |
+| Sonnet 5.6 (low) | 27/27 | $0.14, 31 s | 0/60 | $0.15, 28 s |
+| Opus 5.6 (medium) | 36/36 | $0.29, 42 s | 0/80 | $0.30, 35 s |
+
+Every model scored perfectly, so this shows Opus buys nothing on bugs this size, not that
+the models are equal on harder ones. Sonnet 5.5 scored the same for less; 5.6 was
+chosen as the current release. The split is measured for `checker` and `verifier`
+only: `pr-adversary` follows `checker` because its mandate is the same, and
+`run-reconciler`, the `/feature` workers and the acceptance passes are a judgement
+call. The bench was a one-off script, not part of `run.py`. A case that some model
+misses is what would move this line.
+
 ## Baselines
 
 **`/check-iterate`** (`--max-loops 3`, 11 cases × 2 reps): 17/18 planted bugs

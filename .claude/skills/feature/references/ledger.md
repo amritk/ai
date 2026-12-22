@@ -44,12 +44,12 @@ Title `Feature: <slug>`, label `feature-run`, body:
 | 2 | an expired token shows the expiry notice, not a 500 | NOT MET | fail | escalated |
 
 ## Slices
-| stage | owns | depends on | session | branch | PR | CI | rounds | state |
-|---|---|---|---|---|---|---|---|---|
-| api-types | `src/types/**` | — | `session_01ABC…` | `feature/foo/api-types` | #41 | green | 2/3 (3,0) | merged |
-| api-client | `src/client/**` | api-types | `session_01DEF…` | `feature/foo/api-client` | #42 | red | 3/3+1 (4,3,1) | fixing |
-| ui-panel | `src/ui/panel/**` | api-client | — | — | — | — | — | pending |
-| _acceptance_ | — | all | `session_01GHI…` | — | — | — | — | running |
+| stage | owns | model | depends on | session | branch | PR | CI | rounds | state |
+|---|---|---|---|---|---|---|---|---|---|
+| api-types | `src/types/**` | sonnet | — | `session_01ABC…` | `feature/foo/api-types` | #41 | green | 2/3 (3,0) | merged |
+| api-client | `src/client/**` | opus | api-types | `session_01DEF…` | `feature/foo/api-client` | #42 | red | 3/3+1 (4,3,1) | fixing |
+| ui-panel | `src/ui/panel/**` | opus | api-client | — | — | — | — | — | pending |
+| _acceptance_ | — | sonnet | all | `session_01GHI…` | — | — | — | — | running |
 
 ## Close-out
 - [ ] learned · [ ] next step · [ ] follow-ups · [ ] final comment · [ ] cleanup · [ ] report · [ ] summary printed · [ ] archived

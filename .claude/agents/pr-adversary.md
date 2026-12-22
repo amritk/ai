@@ -2,7 +2,7 @@
 name: pr-adversary
 description: Read-only adversarial reviewer for one round of a /feature PR review. Reads a pull request's diff at a fixed head SHA from the diff file the lead wrote, with read-only git and `gh api -X GET` for context, and returns evidence-backed findings without proposing fixes, replying to anyone, or negotiating. Spawn a fresh one per round; never continue a previous round's agent.
 tools: Bash, Read, Grep, Glob
-model: claude-opus-5-6
+model: claude-sonnet-5-6
 effort: medium
 color: red
 ---
