@@ -199,11 +199,13 @@ Raw failures are not findings yet. For each one:
    copies the referenced screenshots next to the output, and renders
    `assets/template.html`. It exits non-zero on a malformed result or a missing
    screenshot, so a clean run means the page is complete.
-3. Publish with the Artifact tool (favicon `🧪`, description "QA pass on
-   {feature} against {env}: {n} checks, {n} findings, verdict {label}"),
+3. Publish with the session's artifact tool: `Artifact`, or an artifact server's
+   `publish_files` (find it with ToolSearch), with the icon it asks for (a
+   favicon `🧪`, or the word `test`) and the description "QA pass on
+   {feature} against {env}: {n} checks, {n} findings, verdict {label}",
    passing the copied `shots/` files so the evidence renders. Keep the same
    file path on re-runs in one session so the URL stays stable. With
-   `--no-publish`, or where the Artifact tool is genuinely absent, hand over
+   `--no-publish`, or where the session has neither tool, hand over
    the HTML file and say so.
 4. **Terminal summary**, short: the verdict, the link, the counts,
    then the critical and major findings one line each, then what was not
