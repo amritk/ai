@@ -103,7 +103,7 @@ Every skill in this repo that reads or writes GitHub follows these rules; the ot
 6. **Re-running red CI.** Allowed without asking, once per failing check per head SHA. In order:
    - Read the log first. A failure that reproduces locally, or that the log ties to code the PR changes, is fixed, not re-run.
    - Any other first failure at a head is re-run. A second failure of that check at the same head is real, and is fixed.
-   - The run id is the number after `/actions/runs/` in the check run's `details_url`. Only checks whose `app.slug` is `github-actions` have one; for any other app's check, ask the owner to re-run it.
+   - The run id is the number after `/actions/runs/` in the check run's `details_url`. Only checks whose `app.slug` is `github-actions` have one; for any other app's check, ask the owner to re-run it (a `/feature` lead uses its own replacement, SKILL Phase 4.3).
    - Wait until the workflow run's `status` is `completed`: GitHub refuses to re-run one still in progress, which says nothing about permissions. One call re-runs every failed job in the run, so it counts for each of them.
    - `Resource not accessible by integration` means the GitHub App has no Actions write permission on the repo. Ask the owner once to click re-run, naming the check and the permission.
 

@@ -162,6 +162,9 @@ Read the repo's CLAUDE.md (and AGENTS.md, if there is one) before anything else.
 Its rules win over this brief wherever they disagree: commit message format,
 generated files, what counts as done.
 
+{ledger `install:` is a command: "No install hook runs in this session. Before anything
+else, run `{install command}`."; if it is "hook", leave this paragraph out}
+
 ## Your stage
 {stage title}
 Goal: {goal}
