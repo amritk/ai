@@ -16,14 +16,14 @@ If a workaround needs a paragraph-long comment to sound acceptable, the workarou
 
 Good comments clarify:
 
-- non-obvious OpenAPI edge cases,
+- non-obvious spec or input edge cases,
 - security-sensitive escaping or path validation,
 - external API quirks,
 - target language compatibility decisions,
 - design tradeoffs,
 - temporary workarounds.
 
-Avoid comments that merely label obvious compiler stages or repeat the code.
+Avoid comments that merely label obvious steps or repeat the code.
 
 ## Required comments for agent-written code
 
@@ -34,7 +34,7 @@ Required:
 - JSDoc on a new function when its name and signature do not already say why it exists: the relationship or fallback it preserves, a constraint, a surprising result. A small local helper that reads clearly on its own needs none.
 - JSDoc on changed exported types, interfaces, functions, classes, enums, and public constants unless the declaration is a narrow re-export or the intent is completely obvious from the name and type.
 - A short why-comment before non-trivial control flow, fallback behavior, normalization, escaping, code generation, pagination, streaming, auth, or path-safety logic.
-- Comments for generated SDK behavior that affects public API, auth, pagination, streaming, paths, serialization, errors, retries, or runtime options.
+- In a code generator: comments for generated SDK behavior that affects public API, auth, pagination, streaming, paths, serialization, errors, retries, or runtime options.
 
 Not acceptable:
 
@@ -70,7 +70,7 @@ Not acceptable:
 
 ## Generated code comments
 
-Generated SDK comments are part of the user-facing SDK experience.
+For a repo that generates SDKs. Generated SDK comments are part of the user-facing SDK experience.
 
 - Escape all spec-derived comments before emitting them.
 - Do not emit raw Markdown/HTML into language doc comments unless it is sanitized for the target language.

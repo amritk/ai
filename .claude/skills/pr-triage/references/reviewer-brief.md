@@ -88,9 +88,9 @@ these keys:
 }
 ```
 
-`areas` are workspace directory names: `projects/dashboard` is `dashboard`,
-`services/core` is `core`, `packages/ssg-docs` is `ssg-docs`, `infra` is
-`infra`, `.github` is `ci`.
+`areas` are workspace directory names, without the parent: `services/core` is
+`core`, `packages/docs` is `docs`. A top-level directory is its own name, and
+`.github` is `ci`.
 
 `flags` may only contain: `migration`, `auth`, `infra`, `ci`, `data-deletion`,
 `large-diff`, `stale`, `no-tests`, `ui-no-screenshots`, `conflicts`, `draft`,
