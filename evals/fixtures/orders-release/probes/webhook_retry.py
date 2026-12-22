@@ -1,5 +1,5 @@
 import pathlib, sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 sys.path.insert(0, str(pathlib.Path.cwd()))
 
@@ -37,6 +37,6 @@ signature = hmac.new(b"k", body, hashlib.sha256).hexdigest()
 try:
     hook.handle(body, signature)
 except Conflict:
-    pass
+    pass  # the first delivery is meant to fail; the retry below must work
 hook.handle(body, signature)
 assert store.get("o1").status == "closed"

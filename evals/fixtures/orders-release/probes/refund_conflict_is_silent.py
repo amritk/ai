@@ -1,5 +1,5 @@
 import pathlib, sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 sys.path.insert(0, str(pathlib.Path.cwd()))
 
@@ -28,5 +28,5 @@ bus.subscribe("order.refunded", seen.append)
 try:
     refund(store, bus, "o1", 50)
 except Conflict:
-    pass
+    pass  # raising is a correct answer too; publishing the event is not
 assert seen == []

@@ -1,9 +1,9 @@
 import pathlib, sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 sys.path.insert(0, str(pathlib.Path.cwd()))
 
-from store import Order, Store
+from store import Order
 
 NOON = datetime(2026, 3, 2, 12, tzinfo=timezone.utc)
 
