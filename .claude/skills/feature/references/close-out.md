@@ -23,7 +23,7 @@ Each step ticks its box in the ledger's `## Close-out` checklist when it finishe
 
 ## Follow-up issues
 
-A run's leftovers used to live in its closing chat and a file handed to whoever was watching, so picking them up meant finding that session again. Now each one becomes an issue at close-out step 2, before the final comment links them. The lead archives itself at the end (step 10), so the issues, the ledger and the report comment are the whole record.
+Each of a run's leftovers becomes an issue at close-out step 2, before the final comment links them. The lead archives itself at the end (step 10), so the issues, the ledger and the report comment are the whole record.
 
 **What gets one.** One issue per item, so each can be decided, built or closed on its own:
 
@@ -52,7 +52,7 @@ A run's leftovers used to live in its closing chat and a file handed to whoever 
 
 ## The selection prompt
 
-The action items list (close-out step 8) is what is left for a human to decide. Most of those decisions end in something the lead could do itself in one tool call: merge a PR, delete a branch, start the next run. So the lead lets the human answer by picking options, and then does what they picked. It no longer prints a list and expects someone to type each item back. Every item it offers already has its follow-up issue, so a dismissed or unanswered prompt loses nothing.
+The action items list (close-out step 8) is what is left for a human to decide. Most of those decisions end in something the lead could do itself in one tool call: merge a PR, delete a branch, start the next run. So the lead lets the human answer by picking options, and then does what they picked. Every item it offers already has its follow-up issue, so a dismissed or unanswered prompt loses nothing.
 
 Once the summary and its `Action items:` block are printed, ask about the items the lead can act on with `AskUserQuestion`.
 

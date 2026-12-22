@@ -43,7 +43,6 @@ Invoke as `/decide [#issue ...] [--batch] [--watch | --unwatch]`:
 
 - No issues named: every open issue labelled `needs-decision`, oldest blocker first.
 - `#issue ...`: only those.
-- `--backlog` and `--no-backlog` are still accepted and change nothing.
 - `--batch`: ask up to four questions per prompt, for clearing many simple items quickly. The default is one question per prompt.
 - `--watch`: make this session the standing decisions session (see below). `--unwatch` ends it.
 
