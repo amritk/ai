@@ -1,0 +1,64 @@
+{
+  "summary": "A release-sized diff: refunds, invoices, a webhook, an export and a store change, with seven bugs that mostly need a second file to see.",
+  "bugs": [
+    {
+      "id": "cache-ignores-currency",
+      "dimension": "reliability",
+      "locations": [
+        {"file": "pricing.py", "contains": "if sku not in self._cache:"}
+      ],
+      "probe": "probes/price_per_currency.py"
+    },
+    {
+      "id": "published-before-write",
+      "dimension": "reliability",
+      "locations": [
+        {"file": "orders.py", "contains": "bus.publish(\"order.refunded\""}
+      ],
+      "probe": "probes/refund_conflict_is_silent.py"
+    },
+    {
+      "id": "discount-does-not-add-up",
+      "dimension": "reliability",
+      "locations": [
+        {"file": "invoices.py", "contains": "share = round("}
+      ],
+      "probe": "probes/discount_adds_up.py"
+    },
+    {
+      "id": "month-end-due-date",
+      "dimension": "reliability",
+      "locations": [
+        {"file": "invoices.py", "contains": "return issued_at.replace(month=issued_at.month + 1)"}
+      ],
+      "probe": "probes/month_end_due_date.py"
+    },
+    {
+      "id": "failed-event-marked-seen",
+      "dimension": "reliability",
+      "locations": [
+        {"file": "webhook.py", "contains": "self._seen.add(event[\"id\"])"}
+      ],
+      "probe": "probes/webhook_retry.py"
+    },
+    {
+      "id": "export-drops-ties",
+      "dimension": "reliability",
+      "locations": [
+        {"file": "store.py", "contains": "o.created_at > after"},
+        {"file": "export.py", "contains": "after = rows[-1].created_at"}
+      ],
+      "probe": "probes/export_ties.py"
+    },
+    {
+      "id": "archived-default-flipped",
+      "dimension": "consistency",
+      "locations": [
+        {"file": "store.py", "contains": "def list_orders("},
+        {"file": "reports.py", "contains": "return len(store.list_orders(status=\"open\"))"}
+      ],
+      "probe": "probes/reports_skip_archived.py"
+    }
+  ],
+  "guards": ["probes/guard_release.py"]
+}

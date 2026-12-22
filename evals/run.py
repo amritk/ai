@@ -15,6 +15,7 @@ Run with:
   python3 evals/run.py --self-test                       # fixtures only, no model calls
   python3 evals/run.py --skill check --ref main --ref WORKTREE --reps 2
   python3 evals/run.py --skill check-iterate --cases off-by-one,clean-slugify
+  python3 evals/run.py --skill check --ref BARE --ref BUILTIN --ref WORKTREE   # is the skill worth having?
 """
 
 from __future__ import annotations
@@ -35,6 +36,10 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FIXTURES = ROOT / "evals" / "fixtures"
 WORKTREE = "WORKTREE"
+# Arms with no `.claude/` at all, so a skill can be measured against doing
+# without it. BARE is a plain request; BUILTIN is Claude Code's own command.
+BARE = "BARE"
+BUILTIN = "BUILTIN"
 # A finding counts as hitting a planted bug when it cites the bug's file within
 # this many lines of the bug's line: reviewers cite the start of a function or
 # the line after as often as the exact line.
@@ -59,10 +64,24 @@ SCRUBBED_ENV = (
 # so a /check that writes its plan with Write rather than Bash is graded from
 # its reply instead (see grade_check).
 ALLOWED_TOOLS = ["Read", "Grep", "Glob", "Agent", "Write", "Edit", "Skill", "Bash"]
+REPORT_FORMAT = "Write each finding as one `- ` bullet that cites `path:line`. If there are none, say so."
 PROMPTS = {
     # --auto: there is nobody to answer AskUserQuestion in a headless run.
     "check": "/check --auto",
     "check-iterate": "/check-iterate --max-loops {max_loops}",
+}
+# Both arms are told the reporting format the grader reads, and nothing about
+# how to review: that is the part the skill claims to add.
+NO_SKILL_PROMPTS = {
+    BARE: {
+        "check": "Review this branch's diff against main and report the real bugs it introduces. " + REPORT_FORMAT,
+        "check-iterate": "Review this branch's diff against main and fix the real bugs it introduces, "
+                         "each with a regression test. Stage the fixes; do not commit.",
+    },
+    BUILTIN: {
+        "check": "/code-review medium. " + REPORT_FORMAT,
+        "check-iterate": "/code-review medium --fix",
+    },
 }
 
 
@@ -95,8 +114,15 @@ def copy_tree(src: pathlib.Path, dest: pathlib.Path) -> None:
             shutil.copy2(path, target)
 
 
-def extract_claude_dir(ref: str, dest: pathlib.Path) -> pathlib.Path:
-    """Materialise the `.claude/` directory a ref carries, once per ref."""
+def prompt_for(ref: str, skill: str, max_loops: int) -> str:
+    """The request a run opens with: the skill's command, or its no-skill equivalent."""
+    return NO_SKILL_PROMPTS.get(ref, PROMPTS)[skill].format(max_loops=max_loops)
+
+
+def extract_claude_dir(ref: str, dest: pathlib.Path) -> pathlib.Path | None:
+    """Materialise the `.claude/` directory a ref carries, once per ref; the no-skill arms have none."""
+    if ref in NO_SKILL_PROMPTS:
+        return None
     target = dest / re.sub(r"[^A-Za-z0-9._-]", "_", ref)
     if target.exists():
         return target
@@ -265,7 +291,7 @@ def run_one(case: dict, ref: str, rep: int, args, claude_dirs: dict, out: pathli
     repo = build_repo(case, work, claude_dirs[ref])
     env = {k: v for k, v in os.environ.items() if k not in SCRUBBED_ENV}
     cmd = [
-        "claude", "-p", PROMPTS[args.skill].format(max_loops=args.max_loops),
+        "claude", "-p", prompt_for(ref, args.skill, args.max_loops),
         "--output-format", "stream-json", "--verbose",
         "--setting-sources", "project",
         "--permission-mode", "dontAsk",
@@ -397,12 +423,13 @@ def regrade(out: pathlib.Path) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--skill", choices=sorted(PROMPTS), default="check")
-    parser.add_argument("--ref", action="append", help=f"git ref whose .claude/ to test, or {WORKTREE} (repeatable)")
+    parser.add_argument("--ref", action="append", help=f"git ref whose .claude/ to test, {WORKTREE}, or a no-skill arm: "
+                             f"{BARE} (a plain request) or {BUILTIN} (/code-review) (repeatable)")
     parser.add_argument("--cases", help="comma-separated fixture names (default: all)")
     parser.add_argument("--reps", type=int, default=2, help="runs per case per ref (default 2)")
     parser.add_argument("--jobs", type=int, default=4, help="runs in parallel (default 4)")
     parser.add_argument("--model", help="main-loop model (default: Claude Code's default)")
-    parser.add_argument("--max-loops", type=int, default=3, help="check-iterate loop cap (default 3)")
+    parser.add_argument("--max-loops", type=int, default=2, help="check-iterate pass cap (default 2, the skill's own)")
     parser.add_argument("--budget-usd", type=float, default=5.0, help="per-run spend ceiling (default 5)")
     parser.add_argument("--timeout-min", type=int, default=30, help="per-run wall clock ceiling (default 30)")
     parser.add_argument("--out", type=pathlib.Path, help="results directory (default evals/results/<timestamp>)")

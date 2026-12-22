@@ -43,6 +43,28 @@ class TempDirTestCase(unittest.TestCase):
         self.tmp = pathlib.Path(tmp.name)
 
 
+class NoSkillArmTest(TempDirTestCase):
+    def test_a_ref_runs_the_skill_command(self):
+        self.assertEqual(run.prompt_for("main", "check-iterate", 2), "/check-iterate --max-loops 2")
+
+    def test_no_skill_arms_never_name_a_skill_from_this_repo(self):
+        for arm in (run.BARE, run.BUILTIN):
+            for skill in run.PROMPTS:
+                with self.subTest(arm=arm, skill=skill):
+                    prompt = run.prompt_for(arm, skill, 3)
+                    self.assertNotIn("/check", prompt)
+                    self.assertNotIn("{", prompt)
+
+    def test_no_skill_arms_install_no_claude_directory(self):
+        case = run.load_case("off-by-one")
+        for arm in (run.BARE, run.BUILTIN):
+            with self.subTest(arm=arm):
+                claude_dir = run.extract_claude_dir(arm, self.tmp / "refs")
+                repo = run.build_repo(case, self.tmp / arm, claude_dir)
+                self.assertIsNone(claude_dir)
+                self.assertFalse((repo / ".claude").exists())
+
+
 class SelfTestCliTest(unittest.TestCase):
     def test_self_test_passes_on_every_real_fixture(self):
         result = run_script(SCRIPT, "--self-test", cwd=ROOT)
