@@ -55,7 +55,7 @@ stages:
 
 Each stage's body section (`## <stage title>`) is copied into its sub-issue, so write it to stand alone. A stage that needs a decision has a `### Decision needed` subsection with the question, the options and a recommendation. It is asked when the plan is picked up and approved (`pickup` → "Approving a backlog plan"), and `/decide` reads it once the stage is labelled `needs-decision`.
 
-A plan is filed as backlog: leave `ready` off. `ready` is added on GitHub when the owner approves the plan at pickup, so a plan file never carries it. The script still accepts `ready` for plans written before this rule.
+A plan is filed as backlog: leave `ready` off. `ready` is added on GitHub when the owner approves the plan at pickup, so a plan file never carries it.
 
 ## Procedure
 

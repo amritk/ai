@@ -12,7 +12,7 @@ A comment says **why** the code is the way it is. The code already says what it 
 - **Never narrate the change.** "Now uses X", "added for the new flow" and "previously this was Y" belong in the commit message. The comment has to make sense to someone who never saw the old code.
 - **Keep it short.** One or two lines. Stop when the reader knows what they need. A workaround that needs a paragraph to sound acceptable is probably the wrong workaround.
 - **Plain, human tone, no contractions**: "do not", not "don't". Many readers are not native speakers.
-- **JSDoc** goes on every new function, local helpers included, and on every exported type, function and constant whose purpose its name does not already give. Say why it exists or what it preserves. Use one line when it fits on one.
+- **JSDoc** goes on a function, type or constant, new ones included, when its name and signature do not already say why it exists: what it preserves, a constraint, a surprising result. A small local helper that reads clearly needs none. Use one line when it fits on one.
 - **TODO** only for something genuinely temporary, with enough context to remove it.
 
 ```ts

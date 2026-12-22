@@ -133,9 +133,11 @@ The script merges the batches, drops drafts unless asked, derives the counts
 `assets/template.html`. It exits non-zero on a malformed batch or a leftover
 placeholder, so a clean run means the page is complete.
 
-Publish with the Artifact tool (favicon `🔍`, description "Every open PR in
-{owner}/{repo} with a summary, CI and review state, and a risk rating"). Where
-the Artifact tool is not available, hand the HTML file to the user instead.
+Publish with the session's artifact tool: `Artifact`, or an artifact server's
+`publish_files` (find it with ToolSearch). Give it the icon it asks for (a
+favicon `🔍`, or the word `search`) and the description "Every open PR in
+{owner}/{repo} with a summary, CI and review state, and a risk rating". Where
+the session has neither tool, hand the HTML file to the user instead.
 Keep the same file path on re-runs in one session so the URL stays stable.
 
 ---

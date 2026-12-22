@@ -49,7 +49,7 @@ Collect what exists; skip what does not.
 
 ## Phase 2: Write the page
 
-Load the `artifact-design` skill and follow it. This is a utilitarian document: real typographic hierarchy, a palette, considered spacing, no hero. Light and dark themes, phone width.
+Read the design guidance the session offers, the `artifact-design` skill or the artifact server's `guide` tool (topic `design`), and follow it. This is a utilitarian document: real typographic hierarchy, a palette, considered spacing, no hero. Light and dark themes, phone width.
 
 Sections, in this order, leaving out any that are empty:
 
@@ -71,9 +71,9 @@ Write the file to the session's scratchpad (or `$TMPDIR` where there is none), n
 
 **On an issue**, with `--issue`, first and before any publish: post the report as one markdown comment on that issue. It needs no prompt, so it lands even when the publish below waits on one or is declined. The page's sections, in the same order and with the same facts, as GitHub markdown: the header as a heading plus one outcome line, the at-a-glance numbers as one line, tables for verification, the ledger and files changed, and "Needs a human call" as a checklist. Every finding, refuted ones included, goes inside a `<details>` block per loop or per PR, so the comment opens short. The first line is `<!-- session-report -->`; the header line after the title names where the page is (the artifact URL once published, or the file name) and is edited in once Phase 3 knows it. GitHub caps a comment at 65,536 characters: if the report is longer, keep the header, the at-a-glance row, "Needs a human call" and verification whole, and shorten the longest tables to their first rows with a line saying how many rows were cut and where the full page is. Re-running in the same session, or on an issue that already holds a `<!-- session-report -->` comment written by this account, edits that comment (`update_issue_comment`) instead of adding another. The comment follows the attribution rule below.
 
-Publish with the Artifact tool: favicon `📋`, description "Run report for {title} on {branch}: what changed, what was verified, findings and fixes, and what needs a human." Keep the same file path when re-running in one session so the URL is stable.
+Publish with the session's artifact tool: `Artifact`, or an artifact server's `publish_files` (find it with ToolSearch). Give it the icon it asks for (a favicon `📋`, or the word `report`), description "Run report for {title} on {branch}: what changed, what was verified, findings and fixes, and what needs a human." Keep the same file path when re-running in one session so the URL is stable.
 
-The report is a Claude artifact with a link, not a file: this phase is not done until the tool has returned a URL. Only where the Artifact tool is genuinely absent from the session, `--no-publish` was passed, or the user declined the publish, hand the HTML file to the user (`SendUserFile` where the session has it) and say so. A declined publish is an answer: do not ask again in the same session.
+The report is a Claude artifact with a link, not a file: this phase is not done until the tool has returned a URL. Only where the session has neither tool, `--no-publish` was passed, or the user declined the publish, hand the HTML file to the user (`SendUserFile` where the session has it) and say so. A declined publish is an answer: do not ask again in the same session.
 
 A session that changed no code still gets a page. An investigation, a benchmark, or a comparison that ended in "no change" is finished work too, and the page says what was measured, what was decided, and why there is no PR.
 

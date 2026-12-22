@@ -44,7 +44,7 @@ allowed-tools:
 
 Staged, not committed.
 Commit trailer: Verified: plan-execute ({how the review ended})
-Run report: {link}
+Run report: {artifact URL, or the HTML path when the session has no artifact tool}
 ```
 
 Leave the trailer line off when the repo forbids commit trailers.
