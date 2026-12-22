@@ -40,7 +40,7 @@ allowed-tools:
 
 Execute a `.claude/plans/<slug>.plan.md` plan with the primary agent, stage the work, then drive the same **collect → verify → fix** convergence loop that `/check-iterate` uses, until the reviewers agree the branch's diff against main is clean or the loop cap is hit. When the plan is complete, publish one page that records the whole run — the plan's todo status, the verification results, every finding with its verdict and fix, and what is left for a human — so the person who did not watch it, or the PR reviewer, gets the full picture instead of a twelve-line terminal summary.
 
-Invoke with `/plan-execute [plan slug or path] [--max-loops N] [--dimension <name>] [focus notes]`.
+Invoke with `/plan-execute [plan slug or path] [--max-loops N] [--dimension <name>] [--no-report] [focus notes]`.
 
 **Arguments** (from `$ARGUMENTS`):
 
@@ -88,13 +88,13 @@ Short — the template below and nothing more:
 
   Todos: {X} completed, {Y} cancelled ({reasons in one line each, if any})
   Verification: {each command from the plan — pass/fail}
-  Check loop: {consensus after N loops | loop cap hit | stalemate} — {total} findings fixed
+  Check loop: {consensus after N loops | loop cap hit | stalemate | stopped, K need a human} — {total} findings fixed
   Needs a human call: {file:line one-liners, or "none"}
   {If loops ended with findings open: list them}
   {"Make it a rule:" line from the check loop, if it proposed one}
 
 All work is staged; nothing was committed.
-Commit trailer: Verified: plan-execute ({consensus after N loops | cap hit, K open | stalemate, K open})
+Commit trailer: Verified: plan-execute ({consensus after N loops | cap hit, K open | stalemate, K open | stopped, K open})
 Run report: {artifact URL, or the HTML path when the session has no artifact tool}
 ```
 

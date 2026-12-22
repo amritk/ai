@@ -12,7 +12,7 @@ A slice is a plan **stage**. Get these right in Phase 1 and the rest of the run 
 - **Development order vs merge order.** A dependency between stages blocks the *merge*, not necessarily the *work*. Only make a stage wait to start if it genuinely cannot be written against `main` — usually because it consumes an interface the other stage introduces.
 - **Do not split a chain.** When stage B has to wait to *start* on stage A, because it consumes the interface A introduces, and the two together still pass "one PR's worth", make them one stage. A split chain buys no parallelism: B idles until A merges. It does cost a second session, PR, review loop, and merge, and a handoff through `main` that drops everything A's worker learned while it built the interface. Split a chain only when the combined stage would fail the one-PR test, or when A is worth merging on its own if B stalls.
 
-**Model (optional).** A stage may carry a `**Model:** sonnet` line next to `Owns:`. Its worker then runs on Sonnet instead of inheriting the lead's model. Use it only for stages whose todos leave no design choices: adding types or schemas already specified in the plan, renames and moves, config or fixture additions, a mechanical change copied across many files. Leave it off anything that designs an interface, touches concurrency or security, or has a todo phrased as a decision. A cheaper worker that needs one extra review round has already cost more than it saved. So when in doubt, leave it off. The human sees every `Model:` line at sign-off.
+**Model (optional).** A stage may carry a `**Model:** sonnet` line next to `Owns:`. Its worker then runs on Sonnet instead of Opus. Use it only for stages whose todos leave no design choices: adding types or schemas already specified in the plan, renames and moves, config or fixture additions, a mechanical change copied across many files. Leave it off anything that designs an interface, touches concurrency or security, or has a todo phrased as a decision. A cheaper worker that needs one extra review round has already cost more than it saved. So when in doubt, leave it off. The human sees every `Model:` line at sign-off.
 
 **Shared (append-only), optional, plan-level.** Some files every stage appends to and none rewrites: a test runner's list (`tests/run.js`), a benchmarks table (`docs/BENCHMARKS.md`). Owning one in a single stage serialises every other stage behind it for a one-line append. List such files once in the plan's body as `**Shared (append-only):**`. Any stage may append to them, no stage may remove or rewrite their existing lines, and a conflict in one is resolved by keeping both sides. Pre-flight, standing rule 3 and the gate (`merge-gate.md`, condition 6) read the list; anything not a pure append is a scope finding.
 
@@ -51,9 +51,9 @@ For each slice, in this order:
 | `tags` | `["feature:<slug>", "feature-slice:<stage-id>"]` |
 | `permission_mode` | never `plan` — an unattended worker will block forever at the approval prompt. Use the least permissive mode that still lets it push and open a PR unprompted |
 | `environment_id` | omit to inherit the lead's environment, which is almost always right |
-| `model` | `sonnet` if the stage has `Model: sonnet`; otherwise omit to inherit the lead's model. A respawn keeps the stage's model |
+| `model` | `sonnet` if the stage has `Model: sonnet`; otherwise `opus`. Never omit it: the worker would inherit whatever the lead runs on. A respawn keeps the stage's model |
 
-**3. Record the returned session id in the ledger before spawning the next slice.** This is not bookkeeping; it is the only copy. `list_sessions` tag filtering is OAuth-only and errors for in-session callers, so a lead that loses a session id cannot get it back — it can only find the *branch*, and will have to respawn to touch the work again.
+**3. Record the returned session id in the ledger before spawning the next slice.** This is not bookkeeping: a lead that takes the run over has no other copy. `list_sessions` with `children: true` lists only the sessions the calling session created, so it can recover an id this lead lost, but not one a dead lead spawned, and tag filtering is OAuth-only and errors for in-session callers. A lead with no id can only find the *branch*, and has to respawn to touch the work again.
 
 **4. Subscribe and arm.** `subscribe_pr_activity` once the PR exists and log `subscribed #N`; `send_later` a first check-in 30 minutes out. Do not wait for the worker's `PR #<n> open` message to subscribe: one never arrived because the lead was inactive when it was sent, and nobody watched that PR. The reconciler lists every open PR from `feature/<slug>/*` with no `subscribed` line on each check-in, and the lead subscribes to each it names. A refused subscribe is logged once (`subscribe refused #N`) and not retried; that PR is then followed by check-ins held at 30 minutes, with no back-off. Later check-ins back off while nothing drifts (SKILL Phase 4.6). The lead is the only session subscribed to a slice's PR. A PR's events go to one session at a time, so a worker that subscribes can take them away from the lead, and every CI event then wakes the worker for nothing. The standing rules forbid it. If a wake shows the lead is not receiving a PR's events (a CI result the reconciler found that no event reported), call `subscribe_pr_activity` again and tell that worker to unsubscribe.
 
@@ -161,6 +161,9 @@ Branch: feature/{slug}/{stage-id}   (already assigned — commit and push here, 
 Read the repo's CLAUDE.md (and AGENTS.md, if there is one) before anything else.
 Its rules win over this brief wherever they disagree: commit message format,
 generated files, what counts as done.
+
+{ledger `install:` is a command: "No install hook runs in this session. Before anything
+else, run `{install command}`."; if it is "hook", leave this paragraph out}
 
 ## Your stage
 {stage title}

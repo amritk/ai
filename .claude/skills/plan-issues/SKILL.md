@@ -33,7 +33,7 @@ Plans say **what** to build. Issues say **where it stands**. This skill files ea
 
 The labels these issues carry, and how agents claim, checkpoint, hand off and take them over, are the `pickup` skill's. This skill only applies them.
 
-**Issues hold the state.** Once a stage has an issue, its open or closed state is the truth, and the stage's `status:` in the plan is not kept up to date. A PR closes a stage with `Fixes #N`. A `/feature` run closes the parent when its last sub-issue closes.
+**Issues hold the state.** Once a stage has an issue, its open or closed state is the truth, and the stage's `status:` in the plan is not kept up to date. A PR closes a stage with `Fixes #N`. Whoever lands the last stage, a `/feature` run or `/pickup`, closes the parent.
 
 ## Plan fields this skill adds
 

@@ -5,6 +5,7 @@
     "name": "amritk"
   },
   "repository": "https://github.com/amritk/ai",
+  "license": "MIT",
   "skills": [
     "./.claude/skills/"
   ],

@@ -15,7 +15,7 @@ Write tests that are clear, maintainable, and thorough. Optimize for readability
 - Do not start test descriptions with "should" (`it('generates a slug')`, not `it('should generate a slug')`).
 - Minimize mocking; prefer refactoring toward pure functions.
 - For Vue components, assert behavior — not DOM structure or Tailwind classes.
-- Playwright is for limited end-to-end testing only (`/playwright/test/`, `*.spec.ts`); do not run the e2e suites unless explicitly asked.
+- Playwright is for limited end-to-end testing only (`*.spec.ts`); do not run the e2e suites unless explicitly asked.
 - A test you have never seen fail proves nothing. Watch each new test fail once, for the right reason (see [See it fail once](#see-it-fail-once)).
 
 ## Running tests
@@ -75,7 +75,7 @@ In a turbo repo, check `turbo.json` before assuming: only tasks declared under
 ## Playwright tests
 
 - Use Playwright for limited end-to-end testing.
-- Playwright tests live in `/playwright/test/`.
+- Put Playwright tests where the repo already keeps them (`/playwright/test/` in some).
 - Files end with `.spec.ts`.
 - Be selective. We intentionally limit the number of Playwright tests to avoid maintenance overhead.
 - Do not run Playwright suites (`test:e2e`, `test:e2e:ci`, `test:e2e:update`) unless explicitly asked — they are slow and resource-hungry. Verify with the package's scoped unit tests and type check instead (see [Running tests](#running-tests)).
