@@ -50,7 +50,7 @@ Record the exact reproduction command; every later phase runs it again.
 
 Find the smallest piece of code that has to be wrong, using evidence rather than intuition:
 
-- **Read the stack trace bottom-up** and open the first frame in code the repo owns, not the first frame in a dependency.
+- **Read the stack trace from the newest frame** (the top in JavaScript, the bottom in Python) and open the first frame in code the repo owns, not the first frame in a dependency.
 - **Ask what changed.** `git log --oneline -- <path>` on the files in the trace; if a known-good commit exists, `git bisect` with the reproduction command is faster than reading. `git blame` the failing line to find the commit and its intent.
 - **Bisect the input** when the code is stable and the data is new: halve the input until the smallest failing case is found.
 - **Trace the value.** Follow the wrong value backwards from where it is observed to where it is produced; add temporary logging at the midpoint rather than reading everything. Remove every temporary log before finishing.

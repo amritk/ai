@@ -55,7 +55,7 @@ One cloud session against the merged default branch — the **acceptance session
 | `title` | `{tag} ↳ acceptance` (`session-titles.md`) |
 | `tags` | `["feature:<slug>", "feature-acceptance"]` |
 | `outcome_branch` | omitted — this session writes no code |
-| `model` | `claude-sonnet-5-6` — it executes and reports, and browser driving is the heaviest token use in the run. The static pass above runs on Opus: it is one call, and it is the judgement |
+| `model` | `sonnet` — it executes and reports, and browser driving is the heaviest token use in the run. The static pass above runs on Opus: it is one call, and it is the judgement |
 
 ```
 Check whether the feature described below, just merged to {default branch} of

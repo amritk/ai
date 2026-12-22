@@ -146,10 +146,10 @@ handed it an existing plan file by name.
 | --- | --- |
 | `checker` | Read-only collector. Assumes the branch's diff is broken and hunts for evidence: a concrete input, a caller that did not adapt, a test that would still pass if the code were wrong. Grounds itself in the repo's own agent guidance first, read at the diff base so the branch cannot rewrite its own rules, so a settled convention is never a finding. |
 | `pr-adversary` | Read-only reviewer for one `feature` review round. Same mandate as `checker`, but it reads a pull request's fetched head at a fixed SHA, from the diff file the lead wrote and read-only git, rather than a working tree, and it also polices the things only a fan-out run can get wrong: files outside the slice's lane, drift from the plan, and edits that weaken the very gates the run merges on. |
-| `verifier` | Read-only refuter. Takes another reviewer's findings and defaults to `REFUTED`, confirming only what it can trace itself. The two agents have opposite mandates on purpose: a finding has to survive both before anyone edits. |
+| `verifier` | Read-only refuter. Takes another reviewer's findings and tries to refute each one, confirming only what it can trace itself and marking what it cannot settle `UNDECIDED`. The two agents have opposite mandates on purpose: a finding has to survive both before anyone edits. |
 | `run-reconciler` | Read-only state collector for one `feature` wake. Checks every ledger row (or just the one whose PR caused the wake) against GitHub and the worker sessions and returns only the rows that drifted; in `gate` mode it returns the merge gate's facts for one PR at its head. Either way, raw PR and CI payloads never fill the long-lived lead's context. |
 
-All four run on Sonnet 5.6, the reviewers at medium effort and `run-reconciler` at low. `/feature` puts planning-grade work on Opus 5.6: the workers that write code and the static acceptance pass. Reading and refuting stay on Sonnet because Opus did them no better [when measured](evals/README.md#decisions-it-has-made), at about twice the cost.
+All four run on Sonnet, the reviewers at medium effort and `run-reconciler` at low. `/feature` runs the workers that write code, and the static acceptance pass, on Opus. Finding and refuting stay on Sonnet because Opus did them no better [when measured](evals/README.md#decisions-it-has-made), at about twice the cost.
 
 **Conventions**
 

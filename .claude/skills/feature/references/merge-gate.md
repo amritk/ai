@@ -52,7 +52,7 @@ Otherwise it merges as it is. To update, message the worker to update from the d
 
 **A red default branch stops the run's merges.** Before merging a PR that did not update, read CI on the default branch at its current head (`actions_list`). If it is red after one of this run's merges, two PRs that were green apart have broken together. Merge nothing more. Escalate it, naming the merges since the default branch was last green. Updating the remaining PRs would only make them red as well, and the run does not repair code.
 
-**A check red on the default branch before the run touched it** — the base was already red, or a flake there — is not the run's to fix either, but it can hold a converged PR. When it does, file its `follow-up` issue (key `default-ci`, `close-out.md` → **Follow-up issues**) on that wake, not at close-out. Close-out offers it as an action item: an out-of-plan fix session, a `create_session` that runs the `debug` skill on that check outside the plan's stages (`pickup` → "Other sessions"). One owner asked for exactly that by hand, and it fixed the flake. Once the fix lands, update rule 4 above takes the PR the rest of the way.
+**A check red on the default branch before the run touched it** — the base was already red, or a flake there — is not the run's to fix either, but it can hold a converged PR. When it does, file its `follow-up` issue (key `default-ci`, `close-out.md` → **Follow-up issues**) on that wake, not at close-out. Close-out offers it as an action item: an out-of-plan fix session, a `create_session` that runs the `debug` skill on that check outside the plan's stages (`pickup` → "Other sessions"). Once the fix lands, update rule 4 above takes the PR the rest of the way.
 
 ## Escalation
 

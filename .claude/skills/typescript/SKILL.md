@@ -37,7 +37,7 @@ Write TypeScript that is clear, predictable, and easy to maintain. The goal is a
 
 ## ESM directory and filename
 
-In a codebase that uses ES Modules, do not use `__dirname` or `__filename`: they are not available in ESM. Use `import.meta.dirname` and `import.meta.filename` instead:
+In an ES Modules codebase, do not use `__dirname` or `__filename`: they are not available in ESM. Use `import.meta.dirname` and `import.meta.filename` instead:
 
 ```typescript
 // Bad - CJS globals not available in ESM
