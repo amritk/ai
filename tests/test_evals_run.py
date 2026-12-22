@@ -10,6 +10,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import os
 import pathlib
 import subprocess
 import tempfile
@@ -170,6 +171,9 @@ class BuildRepoTest(TempDirTestCase):
         write(self.tmp / "fixtures" / "gone" / "base" / "keep.py", "k = 1\n")
         write(self.tmp / "fixtures" / "gone" / "base" / "drop.py", "d = 1\n")
         write(self.tmp / "fixtures" / "gone" / "head" / "keep.py", "k = 2\n")
+        # A checkout gives same-second mtimes; with the sizes equal too, git once missed this edit.
+        for side in ("base", "head"):
+            os.utime(self.tmp / "fixtures" / "gone" / side / "keep.py", (1_000_000_000, 1_000_000_000))
 
         with mock.patch.object(run, "FIXTURES", self.tmp / "fixtures"):
             repo = run.build_repo({"name": "gone"}, self.tmp / "work", None)
