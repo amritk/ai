@@ -14,7 +14,7 @@ flowchart TD
     issues --> backlog["<b>Backlog</b><br/>every plan waits here<br/>until someone picks it up"]
     backlog --> approve["<b>Approve at pickup</b><br/>/feature or /pickup re-reads the plan<br/>against today's code; you answer its<br/>questions one at a time, then approve"]
     approve -- "ready" --> lead
-    lead -.->|"a question mid-build:<br/>needs-decision"| decide["<b>/decide</b><br/>you answer, one question at a time"]
+    lead -.->|"a question mid-build:<br/>needs-decision"| decide["<b>/decide</b><br/>you answer, up to four questions<br/>per prompt"]
     decide -.-> lead
 
     subgraph run ["/feature --next or /feature #N"]
@@ -180,8 +180,7 @@ All four run on Sonnet (the `sonnet` alias, so a new release reaches them withou
 | `/feature --abort <slug>` | Stop a run; keep its branches and PRs. |
 | `/pickup #N` | Work one stage by hand: approve its plan with you first if it is still backlog, claim it (the `in-progress` label, you as assignee, and you added to the parent's assignees), keep its status comment current, push at checkpoints, and close it with the PR's `Fixes` line. |
 | `/pickup next` | The same, for the first buildable stage of the first parent nobody holds, `ready` or backlog. |
-| `/decide` | Ask the owner every `needs-decision` question, one at a time: a question that stands alone, with at most three options (recommended first) plus **Skip for now**; answering under Other discusses it first. Records each answer on its issue and relabels it (skipping any you already answered in the asking session, and messaging that session when you answer here). It never signs off backlog plans: those are approved when picked up. |
-| `/decide --batch` | Up to four questions per prompt with no discussion, for clearing simple items quickly. |
+| `/decide` | Ask the owner every `needs-decision` question, up to four per prompt: each stands alone, with at most three options (recommended first) plus **Skip for now**; answering one under Other discusses it first. Records each answer on its issue and relabels it (skipping any you already answered in the asking session, and messaging that session when you answer here). It never signs off backlog plans: those are approved when picked up. |
 | `/decide #N …` | Only those issues. |
 | `/decide --watch` | Make this session the decisions session: it registers on the `roadmap` issue, agents message it when they ask, and an hourly check catches the rest. |
 | `/decide --unwatch` | Stop being the decisions session. |
