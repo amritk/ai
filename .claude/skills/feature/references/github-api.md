@@ -11,10 +11,10 @@ The skill and its references name GitHub operations the way the GitHub MCP tools
 | `issue_read get_sub_issues` | `-X GET "R/issues/N/sub_issues?per_page=100"` |
 | `list_issues` | `-X GET "R/issues?labels=<label>&state=open&per_page=100&page=1"`, dropping entries with a `pull_request` key; by title: `-X GET search/issues -f q='repo:<owner>/<repo> is:issue in:title "Feature: <slug>"'` |
 | `issue_write create` | `-X POST R/issues -f title=<title> -F body=@<file> -f 'labels[]=follow-up'` |
-| `issue_write update` | `-X PATCH R/issues/N` with `-f state=closed -f state_reason=completed`, `-f 'labels[]=…'` and `-f 'assignees[]=…'` (each list is replaced whole), `-F body=@<file>` for the ledger |
-| `sub_issue_write` | `-X POST R/issues/N/sub_issues -F sub_issue_id=<the child's id, not its number>` |
+| `issue_write update` | `-X PATCH R/issues/N` with `-f state=closed -f state_reason=completed`, `-f 'labels[]=…'` and `-f 'assignees[]=…'` (each list is replaced whole; an empty one goes as `--input` of a JSON file), `-F body=@<file>` for the ledger |
+| `sub_issue_write` | `-X POST R/issues/N/sub_issues -F sub_issue_id=<the child's id, not its number>`; reorder: `-X PATCH R/issues/N/sub_issues/priority` |
 | `add_issue_comment` / `update_issue_comment` | `-X POST R/issues/N/comments -F body=@<file>` / `-X PATCH R/issues/comments/<id> -F body=@<file>` |
-| lock | `-X PUT R/issues/N/lock` |
+| lock | `-X PUT R/issues/N/lock`; is it locked: `-X GET R/issues/N --jq .locked` |
 | `list_pull_requests` | `-X GET "R/pulls?state=all&head=<owner>:feature/<slug>/<stage-id>"`; every PR of a run: `-X GET "R/pulls?state=all&per_page=100" --jq '.[] \| select(.head.ref \| startswith("feature/<slug>/"))'` |
 | `pull_request_read get` | `-X GET R/pulls/N` → `state`, `merged`, `draft`, `head.sha`, `mergeable`, `mergeable_state` (`null` while GitHub computes it: read once more) |
 | `pull_request_read get_files` / `get_diff` | `-X GET "R/pulls/N/files?per_page=100"`; the diff: `-X GET R/pulls/N -H 'Accept: application/vnd.github.diff' > <file>` |
@@ -24,7 +24,7 @@ The skill and its references name GitHub operations the way the GitHub MCP tools
 | reply in a thread | `-X POST R/pulls/N/comments/<comment id>/replies -F body=@<file>` |
 | open a PR (workers) | `-X POST R/pulls -f title=<title> -f head=feature/<slug>/<stage-id> -f base=<default branch> -F body=@<file>`; edit the body: `-X PATCH R/pulls/N -F body=@<file>` |
 | merge at a SHA | `-X PUT R/pulls/N/merge -f sha=<full 40-char head> -f merge_method=squash -f commit_title=<title> -F commit_message=@<file>` |
-| `list_branches` | `-X GET R/git/matching-refs/heads/feature/<slug>/` (every run branch and its head SHA in one call); last commit time: `-X GET R/commits/<sha> --jq .commit.committer.date` |
+| `list_branches` | `git ls-remote origin 'refs/heads/feature/<slug>/*'` (every run branch and its head SHA in one call; the REST `matching-refs` path is refused in cloud when it ends in a slash); last commit time: `-X GET R/commits/<sha> --jq .commit.committer.date` |
 | `get_file_contents` | `-X GET "R/contents/<path>?ref=<sha>" -H 'Accept: application/vnd.github.raw'`, or `git fetch origin <branch>` and `git show <sha>:<path>` in the local clone |
 | `list_releases` / `list_tags` | `-X GET "R/releases?per_page=20"` / `-X GET "R/tags?per_page=20"` |
 | check runs (`get_check_run`) | `-X GET "R/commits/<sha>/check-runs?per_page=100" --jq '.check_runs[] \| {name, status, conclusion, html_url, id}'`; older status checks: `-X GET R/commits/<sha>/status` |
@@ -32,3 +32,4 @@ The skill and its references name GitHub operations the way the GitHub MCP tools
 | `actions_list` / `actions_get` | `-X GET "R/actions/runs?head_sha=<sha>"`; the default branch: `-X GET "R/actions/runs?branch=<default branch>&event=push&per_page=5"`; a run's jobs: `-X GET R/actions/runs/<id>/jobs` |
 | `get_job_logs` | `-X GET R/actions/jobs/<id>/logs > <scratchpad>/job-<id>.log`, then `tail` or `grep` the file; never print it |
 | re-run a job | `-X POST R/actions/jobs/<id>/rerun` — usually refused (403) in cloud; the flake policy says what replaces it (SKILL Phase 4.3) |
+| what the default branch requires | `-X GET R/rules/branches/<default branch>` (the `branches/<name>/protection` path needs admin and returns 403) |
