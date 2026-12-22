@@ -13,7 +13,7 @@ Write TypeScript that is clear, predictable, and easy to maintain. The goal is a
 - Avoid `any` (use `unknown`), avoid enums (use string literal unions), use `const` over `let`, `satisfies` over `as`, and `readonly` when possible.
 - Fallible functions return a `Result<T, E>` (`ok` / `err` constructors) instead of throwing, returning `null`, or ad-hoc `{ data } | { error }` unions. Use whatever the repo already has. Types describing an external response keep their real shape.
 - Never assign inside `try`/`catch` (`let x; try { x = await fn() } catch { … }`). Chain a `.catch` and early-exit instead: `const x = await fn().catch(() => null); if (!x) { return … }`.
-- In an ESM codebase (almost every repo here): use `import.meta.dirname` / `import.meta.filename`, never `__dirname` / `__filename` (enforced by the `noGlobalDirnameFilename` Biome rule).
+- In an ESM codebase: use `import.meta.dirname` / `import.meta.filename`, never `__dirname` / `__filename` (Biome's `noGlobalDirnameFilename` rule enforces it where the repo turns it on).
 - In Vue, explicitly type `defineProps`, `defineEmits`, composable return types, `Ref`, and `ComputedRef`.
 - Comments explain why, not what; use JSDoc for exported types and functions; avoid contractions.
 - Write Vitest tests alongside the source as `name.test.ts`.
@@ -37,7 +37,7 @@ Write TypeScript that is clear, predictable, and easy to maintain. The goal is a
 
 ## ESM directory and filename
 
-This codebase uses ES Modules. Do not use `__dirname` or `__filename` as they are not available in ESM. Use `import.meta.dirname` and `import.meta.filename` instead:
+In a codebase that uses ES Modules, do not use `__dirname` or `__filename`: they are not available in ESM. Use `import.meta.dirname` and `import.meta.filename` instead:
 
 ```typescript
 // Bad - CJS globals not available in ESM
@@ -55,7 +55,7 @@ const dir = import.meta.dirname
 const file = import.meta.filename
 ```
 
-The `noGlobalDirnameFilename` Biome lint rule enforces this pattern and provides automatic fixes.
+Where the repo uses Biome with the `noGlobalDirnameFilename` rule on, it enforces this pattern and provides automatic fixes.
 
 ## Fallible functions return `Result`
 

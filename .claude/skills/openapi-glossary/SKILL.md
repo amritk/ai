@@ -5,7 +5,7 @@ description: Use consistent OpenAPI terminology and definitions when writing doc
 
 # OpenAPI Glossary
 
-> Source: https://github.com/apisyouwonthate/api-glossary
+> Adapted from https://github.com/apisyouwonthate/api-glossary, with gaps filled and entries updated for OpenAPI 3.1.
 
 To avoid confusion in the creation of educational material, tooling, and other content, having a shared vocabulary is important. A lot of people in the [OpenAPI](https://www.openapis.org) community call a lot of things a lot of different things, so let's take a swing at unification here.
 
@@ -44,7 +44,7 @@ Data Formats like JSON, YAML, etc all have a specification.
 Transfer Protocols like SPDY, HTTP/2, HTTP/3, etc have a specification.
 Authentication Strategies like OAuth 2, OpenID, etc all have a specification.
 
-Seeing as there as so many types of API specification floating around, to disambiguate its best to just avoid the term and use one of the more specific categories, or if talking about your own `openapi.yaml` just call it the description document.
+Seeing as there are so many types of API specification floating around, to disambiguate it is best to just avoid the term and use one of the more specific categories, or if talking about your own `openapi.yaml` just call it the description document.
 
 ## Bundle
 
@@ -58,7 +58,7 @@ This is done to create a single OpenAPI file, which is easier to share, especial
 
 Most programming languages have a concept of a callback which is a function passed as an argument to another function, which is run after another function has finished. The exact same concept exists in APIs, where a URL can be passed to be alerted when an action is complete.
 
-This is usually performed via a Webhook, so the term Webhook would be more common than Callabck, but OpenAPI specifically talks about Callbacks.
+This is usually performed via a Webhook, so the term Webhook is more common than Callback, but OpenAPI uses the two words for different things. A Callback (OpenAPI 3.0 and later) is attached to the operation whose request registers the URL. A Webhook (the top-level `webhooks` field, OpenAPI 3.1 and later) is a request the API sends that no operation in the description registers, for example one set up in a dashboard.
 
 For example, your API provides a `POST /subscribe` operation that expects a callback URL in the request body:
 
@@ -71,11 +71,13 @@ Content-Type: application/json
 }
 ```
 
-A Webhook will then be sent to that URL.
+A request will then be sent to that URL when the event happens.
 
 _More about OpenAPI callbacks on [Swagger Docs: Callbacks](https://swagger.io/docs/specification/callbacks)._
 
 ## Code Generation
+
+Using an [API description](#api-description) as the input to a tool that writes code: client libraries ([SDKs](#sdk)), server stubs, types, or tests.
 
 ## Contract Testing
 
@@ -91,9 +93,11 @@ A set of tools that allow you to convert OpenAPI descriptions to another descrip
 
 ## Data Instance
 
+A piece of real data, such as the JSON body of one request or response, as opposed to the [schema](#schema) that describes it. [Data validation](#data-validation) checks an instance against a schema.
+
 ## Data Validation
 
-Often referred to simple as "validation" when there are many types of validation. Data validation is basically taking some real data (maybe an entire HTTP Message with a body, or just the body) and comparing it to the API description.
+Often referred to simply as "validation" when there are many types of validation. Data validation is basically taking some real data (maybe an entire HTTP Message with a body, or just the body) and comparing it to the API description.
 
 This is then used to power things like [contract testing](#contract-testing), [gateway validation](#gateway-validation), and [server-side validation](#server-side-validation).
 
@@ -101,7 +105,7 @@ This is then used to power things like [contract testing](#contract-testing), [g
 
 Aliases include: "Dereferencing", "Internal Inlining" or "Transclusion".
 
-All `$ref`s and replaced with their values à la copy & paste. No more `$ref`'s exist in the file/object representation. If you have 10 operations referencing the same model 10 times, you now have 10 different models.
+All `$ref`s are replaced with their values à la copy & paste. No more `$ref`s exist in the file/object representation. If you have 10 operations referencing the same model 10 times, you now have 10 different models.
 
 ## Description Validation
 
@@ -119,7 +123,7 @@ The most common meaning of documentation in OpenAPI-world is [reference document
 
 ## Gateway Validation
 
-Data Validation leverages in an API Gateway is known as gateway validation, and it will stop invalid requests from wasting application resources. AWS, Tyk, Express Gateway, etc. support some level of OpenAPI or JSON Schema gateway validation.
+Data validation performed in an API gateway is known as gateway validation, and it will stop invalid requests from wasting application resources. AWS, Tyk, Express Gateway, etc. support some level of OpenAPI or JSON Schema gateway validation.
 
 ## Links
 
@@ -183,7 +187,7 @@ Looking for the value found at the end of a [`$ref`](#reference), but no changes
 
 Aliases include "Data Model".
 
-A schema is metadata, which describes the data type, and other properties about the ata like a specific format, and validation rules. JSON Schema is one example of a schema, but OpenAPI has it's own flavour of JSON Schema which it uses for the various locations a `schema` keyword can exist.
+A schema is metadata, which describes the data type, and other properties about the data, like a specific format, and validation rules. JSON Schema is one example of a schema, but OpenAPI 3.0 and earlier have their own flavour of JSON Schema, used wherever a `schema` keyword can exist. OpenAPI 3.1 and later use JSON Schema (draft 2020-12) in full, with a few extra OpenAPI keywords.
 
 Schema is most commonly associated with describing the body of a HTTP request or response, but it can also describe various [parameters](#parameters) like headers or path parameters.
 
@@ -195,7 +199,7 @@ _A list of SDK generators is available on [OpenAPI.Tools](https://openapi.tools/
 
 ## Server-side Validation
 
-Using the concept of [data validation](#data-validation) to
+Using the concept of [data validation](#data-validation) to check incoming requests inside the API application itself, against the same [API description](#api-description) the documentation is built from, instead of rewriting the rules by hand in code.
 
 More on [Server-side Validation](https://www.apisyouwonthate.com/blog/server-side-validation-with-api-descriptions).
 

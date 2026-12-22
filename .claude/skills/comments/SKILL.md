@@ -69,7 +69,7 @@ Not acceptable:
 
 ## Generated code comments
 
-Generated SDK comments are part of the user-facing SDK experience.
+This section applies to repos that generate code, such as SDKs, from an OpenAPI description. There, the generated comments are part of the user-facing SDK experience.
 
 - Escape all spec-derived comments before emitting them.
 - Do not emit raw Markdown/HTML into language doc comments unless it is sanitized for the target language.

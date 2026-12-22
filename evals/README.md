@@ -11,6 +11,11 @@ python3 evals/run.py --skill check-iterate --cases off-by-one,clean-slugify --re
 python3 evals/run.py --regrade evals/results/check-<timestamp>   # re-score saved /check runs after a grader fix
 ```
 
+Every command but `--self-test` and `--regrade` needs the `claude` CLI, signed in,
+and spends model budget. The A/B above is 44 runs (11 cases × 2 refs × 2 reps), about
+$5 at the `/check` cost measured below. `--budget-usd` caps each run (default 5), and
+`--help` lists the rest of the flags.
+
 `--ref` takes any git ref, or `WORKTREE` for the `.claude/` in this checkout,
 uncommitted edits included. Results land in `evals/results/<skill>-<timestamp>/`
 (gitignored): `summary.md`, `results.json`, and per run the transcript, the plan
@@ -67,7 +72,24 @@ They stay outside the repo under review, so the reviewer never sees them.
 `case.json` locates each bug by a substring of its line (`contains`), not a
 line number, so editing a fixture cannot leave the grader pointing at the wrong
 line. A bug can list several acceptable locations, such as the changed
-signature and the caller that did not adapt.
+signature and the caller that did not adapt:
+
+```json
+{
+  "summary": "One sentence: what is planted, or that the case is clean.",
+  "bugs": [
+    {
+      "id": "off-by-one",
+      "dimension": "reliability",
+      "locations": [{ "file": "listing.py", "contains": "start = page * per_page" }],
+      "probe": "probes/first_page.py"
+    }
+  ],
+  "guards": ["probes/guard_past_end.py"]
+}
+```
+
+A clean case has an empty `bugs` list; keep a guard in it all the same.
 
 ### Adding a case
 
@@ -108,7 +130,7 @@ break out to every external caller instead of fixing it, so the probe fails it.
 
 **`/check-iterate` with later loops scoped to the fixes** (cheap checks
 first, loop 2 on reviewing only `fixed_files`; `--max-loops 3`, 11 cases ×
-1 rep, this branch only): 9/9 planted bugs fixed, including
+1 rep, with no run of `main` beside it): 9/9 planted bugs fixed, including
 `test-edited-to-match`, no guard broken, no suite left red, 3.6 subagents,
 $0.42 and 73 s a run. Recall matches the baseline above. Cost and time are
 not comparable with it: main was not re-run on the same day and model, so

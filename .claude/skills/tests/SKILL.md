@@ -15,7 +15,7 @@ Write tests that are clear, maintainable, and thorough. Optimize for readability
 - Do not start test descriptions with "should" (`it('generates a slug')`, not `it('should generate a slug')`).
 - Minimize mocking; prefer refactoring toward pure functions.
 - For Vue components, assert behavior — not DOM structure or Tailwind classes.
-- Playwright is for limited end-to-end testing only (`/playwright/test/`, `*.spec.ts`); do not run the e2e suites unless explicitly asked.
+- Playwright is for limited end-to-end testing only (`*.spec.ts`); do not run the e2e suites unless explicitly asked.
 - A test you have never seen fail proves nothing. Watch each new test fail once, for the right reason (see [See it fail once](#see-it-fail-once)).
 
 ## Running tests
@@ -75,14 +75,14 @@ In a turbo repo, check `turbo.json` before assuming: only tasks declared under
 ## Playwright tests
 
 - Use Playwright for limited end-to-end testing.
-- Playwright tests live in `/playwright/test/`.
+- Put Playwright tests where the repo already keeps them (`/playwright/test/` in some).
 - Files end with `.spec.ts`.
 - Be selective. We intentionally limit the number of Playwright tests to avoid maintenance overhead.
 - Do not run Playwright suites (`test:e2e`, `test:e2e:ci`, `test:e2e:update`) unless explicitly asked — they are slow and resource-hungry. Verify with the package's scoped unit tests and type check instead (see [Running tests](#running-tests)).
 
 ## Visual snapshots
 
-Visual tests are `*.e2e.ts` with baselines committed next to them. Two things about how they render are not visible from the config, and both have been measured:
+This section applies only where the suites connect to a pinned Playwright runner container through `PW_TEST_CONNECT_WS_ENDPOINT`; check the repo's Playwright config and CI before relying on it. There, visual tests are `*.e2e.ts` with baselines committed next to them. Two things about how they render are not visible from the config, and both have been measured:
 
 - **Baselines can be generated on any machine.** Every suite reaches the browser through a pinned Playwright runner container over `PW_TEST_CONNECT_WS_ENDPOINT`, so the fonts, freetype, and Chromium are the image's and the host contributes nothing but instruction execution. An arm64 Mac running the amd64 image emulated produces the same bytes as the amd64 CI runner. Harvesting `-actual.png` out of a CI report is a convenience, not a correctness requirement, and a local render is not suspect for being local.
 - **`launchOptions` in these configs do nothing.** Connecting to a browser server is not launching one: Playwright's connect path passes only `{ wsEndpoint, headers, exposeNetwork }`, and the container's browser was already started with no arguments. Chromium flags added to a `playwright.config.ts` here are silently dropped — including ones that look load-bearing. If you need a flag to apply, the browser has to be launched rather than connected to, and then local and CI must both do it the same way or their baselines diverge.

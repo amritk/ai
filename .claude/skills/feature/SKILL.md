@@ -1,6 +1,6 @@
 ---
 name: feature
-description: Drive work from requirements to merged pull requests autonomously on Claude Code cloud — plan it, fan the plan's stages out to one cloud session per PR, review each PR with fresh-context adversarial rounds, merge once the gate passes, and check the merged result against the acceptance criteria before calling it done. Use when asked to "build this feature", "ship this", "run /feature", "build and merge this autonomously", to take an accepted plan all the way to main without supervision, or to build a GitHub parent issue whose sub-issues are its stages ("/feature #123", "/feature --next" to claim the next plan from the Roadmap issue, approving it with the owner first if it is still in the backlog). Spawns sibling cloud sessions and merges PRs, so it always stops for plan acceptance first.
+description: Drive work from requirements to merged pull requests autonomously on Claude Code cloud — plan it, fan the plan's stages out to one cloud session per PR, review each PR with fresh-context adversarial rounds, merge once the gate passes, and check the merged result against the acceptance criteria before calling it done. Use when asked to "build this feature", "ship this", "run /feature", "build and merge this autonomously", to take an accepted plan all the way to main without supervision, or to build a GitHub parent issue whose sub-issues are its stages ("/feature #123", "/feature --next" to claim the next plan from the Roadmap issue, approving it with the owner first if it is still in the backlog). Spawns sibling cloud sessions and merges PRs, so it stops for plan acceptance first, unless the plan was already approved.
 argument-hint: "[requirements | plan slug | #issue | --next] [--max-runs N] [--dry-run] [--max-slices N] [--max-rounds N] [--deadline <duration>] [--no-merge] [--no-qa] [--no-report] [--keep-lead] [--status <slug>] [--abort <slug>]"
 allowed-tools:
   - Read
@@ -69,7 +69,7 @@ allowed-tools:
 
 Requirements in, merged PRs out, on **Claude Code cloud**. One lead session plans the work and never writes code; each stage of the plan becomes one sibling cloud session, one branch, one PR; each PR is reviewed by fresh-context adversarial rounds and merged by the lead when the gate passes. Then the run checks whether what merged is what was asked for.
 
-Invoke with `/feature [requirements | plan slug] [flags]`.
+Invoke with `/feature [requirements | plan slug | #issue | --next] [flags]`.
 
 **Arguments** (from `$ARGUMENTS`):
 
