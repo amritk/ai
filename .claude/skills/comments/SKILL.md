@@ -40,6 +40,7 @@ Not acceptable:
 
 - Comment-free exported APIs when the declaration introduces public semantics or a new relationship between types.
 - Comments that merely restate the code.
+- Comments that narrate the change that produced the code ("now uses", "previously"), which belongs in the commit message, or that explain how the language or framework works.
 - Generated code paths that silently encode business rules without explaining why.
 
 **Good:**

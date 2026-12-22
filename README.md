@@ -151,7 +151,7 @@ All four run on Sonnet, the reviewers at medium effort and `run-reconciler` at l
 | --- | --- |
 | `typescript` | Typing, `Result`-based error handling, ESM conventions, naming, JSDoc. |
 | `tests` | Vitest and Playwright practice, and running suites scoped through the repo's task runner. |
-| `comments` | Why-not-what comments, JSDoc, and the global-CSS exception. |
+| `comments` | Why-not-what comments, JSDoc, and comments in generated code. |
 | `vue-components` | Composition API structure, typed props and emits, Tailwind, accessibility. |
 | `openapi-glossary` | Consistent OpenAPI terminology. |
 
