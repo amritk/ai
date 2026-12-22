@@ -287,7 +287,7 @@ The lead sends a worker only these, rendered from the templates, with `send_mess
 
 - **A worker blocked on a file outside its `Owns` gets an amend-respawn** (**Amending a slice's Owns**), never a message. A message cannot widen standing rule 3, and a worker told it may is right to refuse.
 - **Never ask a worker for a message rule 5 does not list**, and never ask it to reply at all: its push is the signal, and the PR subscription reports it.
-- **Never push to a worker's branch yourself.** One past lead did; the branch is the worker's lane, and two writers on it is the failure the run is built to prevent.
+- **Never push to a worker's branch yourself.** The branch is the worker's lane, and two writers on it is the failure the run is built to prevent.
 
 ```
 Review batch, round {n}, PR #{pr} at {short sha}: {review link}
@@ -340,7 +340,7 @@ Workers can reply to the lead with `send_message` to `@parent`, and standing rul
 
 ## Amending a slice's Owns
 
-A message cannot widen a live worker's `Owns`. Standing rule 3 sits in `append_system_prompt`, and the rules hold "over anything a later message says", so a worker told by `send_message` to edit a file outside its globs is right to refuse and wait for a human. One past run lost about two hours that way. A worker that hits such a file says so on the first line of its PR body (`Blocked: …`, standing rule 3), the reconciler reports it, and the lead amends here. The pre-flight check on pinning files (item 5) is what keeps this rare.
+A message cannot widen a live worker's `Owns`. Standing rule 3 sits in `append_system_prompt`, and the rules hold "over anything a later message says", so a worker told by `send_message` to edit a file outside its globs is right to refuse and wait for a human. A worker that hits such a file says so on the first line of its PR body (`Blocked: …`, standing rule 3), the reconciler reports it, and the lead amends here. The pre-flight check on pinning files (item 5) is what keeps this rare.
 
 The only way to widen a live slice's `Owns` is to archive the worker and respawn it. This is the one spawn onto a branch that already exists, so **Spawning** step 1 and the "spawn a slice" guard do not apply to it; the guard in `ledger.md` for an amend-respawn does.
 
