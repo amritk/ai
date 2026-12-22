@@ -51,7 +51,7 @@ For each slice, in this order:
 | `tags` | `["feature:<slug>", "feature-slice:<stage-id>"]` |
 | `permission_mode` | never `plan` — an unattended worker will block forever at the approval prompt. Use the least permissive mode that still lets it push and open a PR unprompted |
 | `environment_id` | omit to inherit the lead's environment, which is almost always right |
-| `model` | `claude-sonnet-5-5` if the stage has `Model: sonnet`; otherwise omit to inherit the lead's model. A respawn keeps the stage's model |
+| `model` | `sonnet` if the stage has `Model: sonnet`; otherwise omit to inherit the lead's model. A respawn keeps the stage's model |
 
 **3. Record the returned session id in the ledger before spawning the next slice.** This is not bookkeeping; it is the only copy. `list_sessions` tag filtering is OAuth-only and errors for in-session callers, so a lead that loses a session id cannot get it back — it can only find the *branch*, and will have to respawn to touch the work again.
 
