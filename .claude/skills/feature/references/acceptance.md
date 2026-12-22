@@ -21,7 +21,7 @@ They live in the tracking issue under `## Acceptance`, one row each, because the
 
 ### 1. Static — does the merged code do what was asked
 
-One fresh in-process `Agent` (`general-purpose`), reading the merged result with read-only git in the lead's clone (`git fetch origin {default branch}`, then `git show origin/{default branch}:<path>`) and `gh api -X GET`, the same way `pr-adversary` does. Give it the original requirements verbatim, the numbered criteria, and the merged PR numbers.
+One fresh in-process `Agent` (`general-purpose`, `model: "opus"`), reading the merged result with read-only git in the lead's clone (`git fetch origin {default branch}`, then `git show origin/{default branch}:<path>`) and `gh api -X GET`, the same way `pr-adversary` does. Give it the original requirements verbatim, the numbered criteria, and the merged PR numbers.
 
 ```
 The following requirements were implemented across PRs {#n, #n, …}, all merged
@@ -56,7 +56,7 @@ One cloud session against the merged default branch — the **acceptance session
 | `title` | `{tag} ↳ acceptance` (`session-titles.md`) |
 | `tags` | `["feature:<slug>", "feature-acceptance"]` |
 | `outcome_branch` | omitted — this session writes no code |
-| `model` | `sonnet` — it executes and reports, and browser driving is the heaviest token use in the run. The static pass above keeps the lead's model: it is one call, and it is the judgement |
+| `model` | `sonnet` — it executes and reports, and browser driving is the heaviest token use in the run. The static pass above runs on Opus: it is one call, and it is the judgement |
 
 ```
 Check whether the feature described below, just merged to {default branch} of

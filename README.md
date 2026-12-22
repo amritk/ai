@@ -43,12 +43,12 @@ flowchart TD
 1. **Plan.** `/plan` researches the repo, then turns your request into a plan file: the goal, the stages (each one PR), and how each stage is checked. With `--explore` it narrows the request down with you before drafting.
 2. **File.** In a repo that tracks plans as issues, `/plan` finishes by asking where the plan goes in the queue, then runs `/plan-issues`. That files one parent issue and one sub-issue per stage, queues the parent under the Roadmap issue, and opens a PR with the plan file for you to merge. Every plan goes into the backlog. Nothing approves it yet: a plan's open questions are best answered against the code as it is when the work starts, not when the plan was written.
 3. **Pick up, approve, build.** `/feature --next` takes the next parent on the Roadmap (`/feature #N` a chosen one, `/pickup` a single stage). If it is still backlog, the session first re-reads the plan against today's code, asks you its open questions one at a time (answer under Other to discuss one first), records each answer on the issue, and asks you to approve the refined plan. Approving labels it `ready`, so later stages and later sessions build it without asking again. A lead session gives each stage the files it owns and the acceptance criteria to meet, then starts one cloud session per stage. Each writes its stage on its own branch and opens a pull request. (`/pickup` lets one session, or a person, work a single stage by hand instead.)
-4. **Review and merge.** A PR gets a review round when it opens and again after each push that answers blocking findings, up to three rounds. Fresh agents run each round: one finds problems, another tries to disprove each blocking one, and what survives goes back to the author, with the smaller points marked as unverified. A person's change request goes back to the author too; a person's question or hold stops the merge and comes to you; a review bot's comment is checked by a verifier first. A PR merges only when the review is clean, CI is green, nobody has an open request or hold, it stayed inside its stage's files, the stages it depends on have merged, and GitHub says it can merge. A PR that touches CI, dependencies, security code or the agents' own files waits for you instead, as does one still failing after its last round.
+4. **Review and merge.** A PR gets a review round when it opens and again after each push that answers blocking findings, up to three rounds, plus one more if blocking findings are still going down. Fresh agents run each round: one finds problems, another tries to disprove each blocking one, and what survives goes back to the author, with the smaller points marked as unverified. A person's change request goes back to the author too; a person's question or hold stops the merge and comes to you; a review bot's comment is checked by a verifier first. A PR merges only when the review is clean, CI is green, nobody has an open request or hold, it stayed inside its stage's files, the stages it depends on have merged, and GitHub says it can merge. A PR that touches CI, dependencies, security code or the agents' own files waits for you instead, as does one still failing after its last round.
 5. **Accept and report.** Once every stage has merged or escalated, the result is checked against the acceptance criteria: by reading the merged code, and by running it in a browser with `/qa` when there is something to drive. A clean run closes the parent issue. Anything unmet or escalated leaves it open. Whatever is left becomes a `follow-up` issue, never `ready`, and one that needs your answer is labelled `needs-decision` so `/decide` asks it. The run report goes on the tracking issue as a comment, and the lead session archives itself once nothing it asked you is still open, so the issues are the whole record.
 
 ## Using them
 
-Three ways, depending on where the session runs.
+Four ways, depending on where the session runs.
 
 **As a plugin.** This repo is a plugin marketplace (`.claude-plugin/marketplace.json`, named `amritk`) holding one plugin, `ai`, whose manifest (`.claude-plugin/plugin.json`) points at `.claude/skills/` and `.claude/agents/`, so nothing moves:
 
@@ -57,7 +57,7 @@ Three ways, depending on where the session runs.
 /plugin install ai@amritk
 ```
 
-A repo can offer it to everyone who opens it, cloud sessions included, by listing it in its `.claude/settings.json`, as `amritk/nish` does:
+A repo can offer it to everyone who opens it by listing it in its `.claude/settings.json`. Each person still installs it once on their own machine; until then the entry loads nothing:
 
 ```json
 {
@@ -68,14 +68,13 @@ A repo can offer it to everyone who opens it, cloud sessions included, by listin
 
 Plugin skills and agents are namespaced (`/ai:feature`, `ai:checker`). Updates arrive only when you run `/plugin` → update, unless you turn on the marketplace's auto-update. Pin a `ref` or `sha` on the marketplace source to make them deliberate.
 
-**Copied into a repo.** For a repo that must not depend on a marketplace: commit copies under its own
-`.claude/skills/` and `.claude/agents/`, pinned to a commit of this repo. Fix a skill here, then copy it
-again, never in the copy. `steward` always needs this, because the cloud platform reads it from the
-PR's own branch.
+**On your claude.ai account (your own cloud sessions).** Add the plugin at `claude.ai/customize/plugins` and start a new session. Cloud sessions download the plugins your account has turned on, and the names are namespaced as above. This follows you, not the repo: someone else's session on the same repo does not get it.
 
-**Linked into a session.** Claude Code loads a linked repo's `.claude/skills/`, so linking this repo next to the one you work on makes everything below available as `/<skill-name>`, with no install step.
+**Copied into a repo (everyone's cloud sessions).** An Anthropic-hosted cloud session does not add the marketplaces a repo's settings list, so the `settings.json` block above does not work there, and neither does a plugin you installed on your own computer. What is committed under the repo's own `.claude/skills/` and `.claude/agents/` does load. A repo whose agents run in the cloud, as `feature` runs do, commits copies of the skills it uses, pinned to a commit of this repo, with a script that refreshes them and fails on a hand edit. Fix a skill here, then sync, never in the copy. `steward` always needs a copy, because the cloud platform reads it from the PR's own branch.
 
-The layout is the same for all three:
+**Linked into a session.** Claude Code loads a linked repo's `.claude/skills/` and `.claude/agents/`, so linking this repo next to the one you work on (a second repo in a cloud session, or `--add-dir` locally) makes everything below available as `/<skill-name>`, with no install step. The cost in a cloud session: with more than one repo attached, no repo's `.claude/settings.json` hooks run, so a `SessionStart` hook that installs dependencies does not either.
+
+The layout is the same for all four:
 
 ```
 .claude/skills/<name>/SKILL.md    # one directory per skill
@@ -87,8 +86,10 @@ The layout is the same for all three:
 
 Several of these skills may also exist in the repo they came from. Link this
 repo next to one that carries its own `check`, `plan`, `typescript`, or `tests`
-skill and you have two of each. Only one copy of a given name wins, and which
-one is not worth guessing at.
+skill and you have two of each. Claude Code keeps both and prefixes the linked
+directory's copy (`/ai:check`), as it does for the plugin's, so the bare name
+runs the other repo's version. Two agents with the same name are not worth
+guessing at.
 
 So this is most useful linked next to a repo that does *not* already carry
 these. To get the clean version everywhere, the duplicates eventually have to
@@ -96,8 +97,9 @@ come out of the source repos; nothing here requires that first.
 
 ### There is deliberately no CLAUDE.md
 
-A linked repo's `CLAUDE.md` loads too, and this one has no business telling
-another repo how to build. Keeping it absent means linking this repo adds
+A linked repo's `CLAUDE.md` can load too (whenever
+`CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1` is set; it is off by default),
+and this one has no business telling another repo how to build. Keeping it absent means linking this repo adds
 skills and nothing else.
 
 ## Skills
@@ -110,7 +112,7 @@ skills and nothing else.
 | `check-iterate` | Does that, then fixes: each bug is reproduced with a failing test first, which is also what confirms it, and a fresh `checker` looks at the fixes. Two passes by default. |
 | `plan` | Writes plan files in the `.claude/plans/<slug>.plan.md` stages schema, researching the request in the repo first; with `--explore` (typed with or without `/plan`), it also narrows the request down with you before drafting, asking each question in a selection prompt in plain words. Every draft is reviewed by a fresh-context agent, and what it finds is fixed or turned into a decision, before the plan is handed back or filed. In a repo with an open `roadmap` issue, it asks where the plan goes in the queue, then files it as backlog with `plan-issues` and opens a PR with the plan file, which it leaves for you or `pr-land` to merge. Its open decisions are asked when someone picks it up. |
 | `plan-execute` | Builds a plan file in the current session: works the todos, runs the plan's verification commands, stages, runs `check-iterate`, and publishes the run through `session-report`. |
-| `feature` | Takes requirements to merged PRs on Claude Code cloud — plans the work, gives each stage its own cloud session, branch, and PR, reviews each PR with fresh-context adversarial rounds (three, plus one while blocking findings are still going down; later rounds review only what the worker changed since), and merges when the gate passes. A PR still failing after that is escalated to you, never merged. Stops once, for plan acceptance — or, in issue mode (`/feature #N`, `/feature --next`), builds a parent issue whose sub-issues are its stages, closing the issues as the PRs merge. A backlog parent is approved with you first, and that is its stop; a `ready` parent was approved already and runs without one. |
+| `feature` | Takes requirements to merged PRs on Claude Code cloud — plans the work, gives each stage its own cloud session, branch, and PR, reviews each PR with fresh-context adversarial rounds (three, plus one while blocking findings are still going down; later rounds review only what the worker changed since), and merges when the gate passes. A PR still failing after that is escalated to you, never merged. Stops once, for plan acceptance — or, in issue mode (`/feature #N`, `/feature --next`), builds a parent issue whose sub-issues are its stages, closing the issues as the PRs merge. A backlog parent is approved with you first, and that is its stop; a `ready` parent was approved already and runs without one. The repo needs a `SessionStart` hook that installs its dependencies and a coverage command with thresholds; without either, the run stops before it starts and says which is missing. |
 | `plan-issues` | Files plan files as GitHub issues: one parent per plan, one sub-issue per open stage, existing issues reused rather than duplicated, every parent ordered under one Roadmap issue, and the issue numbers recorded back into the plans. Idempotent. |
 | `pickup` | How one agent picks up, works, hands off or takes over one issue in a repo that tracks plans as issues: the labels, which issue to take, approving a backlog plan with you when it is picked up, the claim and its one status comment, when to push, `Fixes` lines, asking the owner, stopping, and the 24-hour takeover rule. `feature`, `plan-issues` and `decide` all defer to it. |
 | `decide` | Gathers every issue labelled `needs-decision`, asks the owner each one as a selection prompt with options and a recommendation, records the answer on the issue, and relabels it so agents can build it. `--watch` makes the session the standing place those questions arrive: it registers itself on the Roadmap issue, agents message it the moment they ask, and an hourly check catches anything a message missed. The agent that asked also asks in its own session, so you can answer there or in `/decide`; whichever you answer first is recorded, the other place is told, and you are not asked twice. |
@@ -126,17 +128,18 @@ skills and nothing else.
 | `perf` | Makes something measurably faster or shows it cannot be: names the metric and the hardware the result is judged on, takes an interleaved baseline with a noise band, profiles before changing code, checks output against the baseline, and ends in a PR or a "no change, here is the data" page. Applies the repo's perf rules, or by default: a real improvement rather than a benchmark trick, and no system tuning. `--from <url>` maps an article's or another project's ideas onto what the repo already has, and credits what it borrows. |
 | `qa` | Runs a QA pass on a feature in a real browser — Claude in Chrome where the session has it, a Playwright fallback where it does not — reproduces every failure before reporting it, and publishes a report with a verdict, findings, evidence, and what was not covered. |
 
-`check` only reads. `check-iterate` and `plan-execute` stage their work; neither commits.
-`debug` edits but never stages or commits. `async-daily`, `session-report`, and `qa` are read-only in the repo; `session-report` publishes an artifact and may comment its link on the branch's PR, and `qa` publishes one too. `sessions` changes nothing unless you pick what to archive or release. `qa` is the only skill here that touches something outside the repo — a running app — so it confirms the target with you before it starts and refuses destructive checks against production.
-`perf` edits and may open a PR for a measured win. `pr-land` pushes fixes only to a
+`check` only reads, unless `--plan` asks it for a plan file. `check-iterate` and `plan-execute` stage their work; neither commits.
+`debug` edits but never stages or commits. `sessions` changes nothing unless you pick what to archive or release. `async-daily`, `pr-triage`, `session-report`, and `qa` are read-only in the repo; `pr-triage`, `session-report` and `qa` each publish an artifact, and `session-report` may comment its link on the branch's PR. `qa` is the only skill here that acts on a running app, so it confirms the target with you before it starts and refuses destructive checks against production.
+`steward`, `pr-land` and `feature` re-run a failed CI job without asking, once per check per head. `perf` edits and may open a PR for a measured win. `pr-review` posts one `COMMENT` review and changes no code; `--dry-run` and `--branch` post nothing. `pr-land` pushes fixes only to a
 branch you own or asked it to drive, and merges only the PRs you named — asking it is
 the approval.
 `pr-merge` commits, pushes, and opens a PR for this session's branch, then hands it to `pr-land`;
 typing it is the approval to merge that PR and archive the session.
-`plan-issues` writes issues and the plan files' `issue:` fields, then commits the plan files and opens a PR for them that it never merges. It never closes an issue, and never rewrites one that existed before the run; it only refreshes the bodies of the issues it just created, once their sibling numbers exist. It, `feature` and `pickup` lock every issue they file or claim, so only people with write access can comment on the issues agents read. `decide` only comments and relabels, and only on an answer the owner picked.
+`plan-issues` writes issues and the plan files' `issue:` fields, then commits the plan files and opens a PR for them that it never merges. It never closes an issue, and never rewrites one that existed before the run; it only refreshes the bodies of the issues it just created, once their sibling numbers exist. It, `feature` and `pickup` lock every issue they file or claim, so only people with write access can comment on the issues agents read. `decide` comments and relabels, and only on an answer the owner gave; it closes an issue, or starts a session to merge or run something, only when that answer says to. `pickup` commits, pushes and opens the PR for the one stage it claimed, and leaves the merge to you or `pr-land`.
 `feature` is the exception to all of it — it plans, commits, pushes, opens PRs, and merges
 them on its own, which is why it stops for an explicit human approval of the plan
-before it does anything.
+before it builds anything, unless you approved the plan earlier (a `ready` parent) or
+handed it an existing plan file by name.
 
 **Agents**
 
@@ -147,7 +150,7 @@ before it does anything.
 | `verifier` | Read-only refuter. Takes another reviewer's findings and tries to refute each one, confirming only what it can trace itself and marking what it cannot settle `UNDECIDED`. The two agents have opposite mandates on purpose. `feature` sends it every blocking finding, and `check-iterate` only one that no test can settle. |
 | `run-reconciler` | Read-only state collector for one `feature` wake. Checks every ledger row (or just the one whose PR caused the wake) against GitHub and the worker sessions and returns only the rows that drifted; in `gate` mode it returns the merge gate's facts for one PR at its head. Either way, raw PR and CI payloads never fill the long-lived lead's context. |
 
-All four run on Sonnet (the `sonnet` alias, so a new release reaches them without an edit here), the reviewers at medium effort and `run-reconciler` at low, since collection is wide and parallel and the judgment calls stay with the orchestrator.
+All four run on Sonnet (the `sonnet` alias, so a new release reaches them without an edit here), the reviewers at medium effort and `run-reconciler` at low. `/feature` runs the workers that write code, and the static acceptance pass, on Opus. Finding and refuting stay on Sonnet because Opus did them no better [when measured](evals/README.md#decisions-it-has-made), at about twice the cost.
 
 **Conventions**
 
@@ -183,7 +186,7 @@ All four run on Sonnet (the `sonnet` alias, so a new release reaches them withou
 | `/decide --watch` | Make this session the decisions session: it registers on the `roadmap` issue, agents message it when they ask, and an hourly check catches the rest. |
 | `/decide --unwatch` | Stop being the decisions session. |
 
-The labels: `ready` (approved by you when it was picked up, so agents build the rest of it without asking), backlog (a `plan` parent with none of `ready`, `needs-decision` or `deferred`: filed, waiting for someone to pick it up), `needs-decision` (waits on the owner), `deferred` (wanted, not scheduled), `in-progress` (claimed), `plan` (a parent issue) and `roadmap` (the ordering issue). [`pickup`](.claude/skills/pickup/SKILL.md) defines them, along with the claim, checkpoint and 24-hour takeover rules every agent follows, and the assignee rule: a stage is assigned to whoever is building it, and its parent to everyone building or who built one of its stages.
+The labels: `ready` (approved by you when it was picked up, so agents build the rest of it without asking), backlog (a `plan` parent with none of `ready`, `needs-decision` or `deferred`: filed, waiting for someone to pick it up), `needs-decision` (waits on the owner), `deferred` (wanted, not scheduled), `in-progress` (claimed), `plan` (a parent issue), `roadmap` (the ordering issue), `follow-up` (something a `/feature` run left behind; nobody builds it until you answer it or run `/feature #N` on it) and `feature-run` (a run's tracking issue, which holds its ledger). [`pickup`](.claude/skills/pickup/SKILL.md) defines them, along with the claim, checkpoint and 24-hour takeover rules every agent follows, and the assignee rule: a stage is assigned to whoever is building it, and its parent to everyone building or who built one of its stages.
 
 ## Evals
 
@@ -214,6 +217,10 @@ python3 -m unittest discover -s tests -t .
 
 `tests/test_every_script_is_tested.py` fails when a script has no test file that
 names its path, so a new script cannot land untested.
+
+Two more checks run on every pull request. The title has to be a conventional
+commit (`feat(plan): …`, `fix(skills): …`), because it becomes the squash commit's
+subject, and CodeQL scans the Python and the workflow files.
 
 ## Where these came from
 
@@ -248,10 +255,12 @@ never seen it.
    constraint it cannot see, or the failure that made the rule necessary.
 4. Strip repo-specific paths, package names, and commands, or state the
    condition under which they apply.
-5. `python3 scripts/validate.py`.
-6. A bundled script gets `tests/test_<skill>_<script>.py`, which runs it the way
+5. Add it to the [Skills](#skills) table above, and a workflow skill to the plugin
+   description in `.claude-plugin/marketplace.json`. Nothing checks either list.
+6. `python3 scripts/validate.py`.
+7. A bundled script gets `tests/test_<skill>_<script>.py`, which runs it the way
    the skill does (see [Tests](#tests)).
-7. If it changes how `check`, `check-iterate`, or their agents behave, run the
+8. If it changes how `check`, `check-iterate`, or their agents behave, run the
    eval (`evals/`) against `main` before merging.
 
 The validator checks each skill's frontmatter `name` matches its directory, that
@@ -261,7 +270,7 @@ Claude Code keeps after a compaction (about 5,000 tokens), that no file pins a m
 version instead of an alias, that every
 `<skill dir>/…` pointer and relative Markdown link resolves, that no Cursor
 `mdc:` links survived the move, that `allowed-tools` names the subagent tool as
-`Agent` (there is no `Task` alias, so a `Task` entry pre-approves nothing), that
+`Agent` (its old name, `Task`, is only kept as an alias), that
 every `subagent_type` a skill spawns has an agent file, and that no bundled file
 sits there unreferenced. Agents get the same treatment against the fields the
 sub-agent docs define (`model`, `effort`, `color`), and every agent that rates
@@ -276,6 +285,12 @@ an agent file cannot point at a shared reference, so the copies are compared ins
    between two stances does neither job well.
 3. Define its output format in the file, so the skill that spawns it can parse
    the result without restating the schema in every prompt.
-4. `python3 scripts/validate.py`.
-5. If it changes how `check`, `check-iterate`, or their agents behave, run the
+4. List it under `agents` in `.claude-plugin/plugin.json`, or plugin installs do not
+   get it, and add it to the Agents table above. Nothing checks either list.
+5. `python3 scripts/validate.py`.
+6. If it changes how `check`, `check-iterate`, or their agents behave, run the
    eval (`evals/`) against `main` before merging.
+
+## License
+
+[MIT](LICENSE).

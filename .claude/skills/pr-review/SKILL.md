@@ -55,7 +55,7 @@ From `$ARGUMENTS`:
   The optional next token is the base to diff against; it defaults to `origin/main`. Treat a token
   as the base only when it looks like a ref (`main`, `origin/main`, `release/1.x`, a SHA); otherwise
   it is the start of the custom prompt. Resolve a bare branch name to its remote-tracking ref —
-  `main` means `origin/main` — because local branches in this repo go stale silently and diffing
+  `main` means `origin/main` — because local branches go stale silently and diffing
   against one reviews everything merged since it was last pulled. Use a SHA or an explicit
   `refs/heads/...` as given.
 - **`--dry-run`** — report findings in chat and write nothing to GitHub. Absent, the review is
@@ -107,8 +107,8 @@ files in full, because regressions usually live in what the hunk does not show �
 lines above, the field the patch consumes, the fixture or snapshot the change should have updated:
 
 ```sh
-git fetch origin pull/<n>/head:pr-<n>
-git diff $(git merge-base origin/main pr-<n>)...pr-<n>
+git fetch origin <base ref> pull/<n>/head:pr-<n>   # the PR's own base, which in a stack is not main
+git diff origin/<base ref>...pr-<n>
 ```
 
 If the PR cannot be fetched (wrong number, no access, closed repo), stop and say so plainly rather

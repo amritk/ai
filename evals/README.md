@@ -12,6 +12,11 @@ python3 evals/run.py --skill check-iterate --cases off-by-one,clean-slugify --re
 python3 evals/run.py --regrade evals/results/check-<timestamp>   # re-score saved /check runs after a grader fix
 ```
 
+Every command but `--self-test` and `--regrade` needs the `claude` CLI, signed in,
+and spends model budget. The A/B above is 44 runs (11 cases × 2 refs × 2 reps), about
+$5 at the `/check` cost measured below. `--budget-usd` caps each run (default 5), and
+`--help` lists the rest of the flags.
+
 `--ref` takes any git ref, or `WORKTREE` for the `.claude/` in this checkout,
 uncommitted edits included. Two more arms load no skills at all, and measure
 whether a skill still beats doing without it: `BARE` is one plain sentence asking
@@ -74,7 +79,24 @@ They stay outside the repo under review, so the reviewer never sees them.
 `case.json` locates each bug by a substring of its line (`contains`), not a
 line number, so editing a fixture cannot leave the grader pointing at the wrong
 line. A bug can list several acceptable locations, such as the changed
-signature and the caller that did not adapt.
+signature and the caller that did not adapt:
+
+```json
+{
+  "summary": "One sentence: what is planted, or that the case is clean.",
+  "bugs": [
+    {
+      "id": "off-by-one",
+      "dimension": "reliability",
+      "locations": [{ "file": "listing.py", "contains": "start = page * per_page" }],
+      "probe": "probes/first_page.py"
+    }
+  ],
+  "guards": ["probes/guard_past_end.py"]
+}
+```
+
+A clean case has an empty `bugs` list; keep a guard in it all the same.
 
 ### Adding a case
 
@@ -137,3 +159,62 @@ the replies showed every bug reported in both: one reply used a numbered list th
 grader does not read, and one cited the line where the default list is mutated
 instead of the line that declares it. The second is now an accepted location for
 that case.
+
+**`/check` reviews a single shard inline** (instead of spawning one `checker`),
+measured against the fan-out version: 11 cases × 2 reps, main loop on the
+default model, checker on Sonnet.
+
+| | bugs found | findings / clean case | subagents | cost / run | time / run |
+| --- | --- | --- | --- | --- | --- |
+| one `checker` | 18/18 | 2.5 | 1 | $0.14 | 29 s |
+| inline | 18/18 | 0.5 | 0 | $0.12 | 18 s |
+
+Recall held on every case. The clean-case gap is precision, not a lazier
+pass: both versions raised the same real edge cases, and the inline one ran the
+tests and probed inputs too, but did not turn speculative inputs (`None`
+titles, wish-list tests) into todos. Re-run before moving the line again.
+
+**Agents that find and refute run on Sonnet, not Opus.** Each agent alone, in one repo
+holding the 11 fixtures there were then (9 planted bugs). `checker` reviewed the whole diff;
+`verifier` judged 20 claims, the 9 real bugs mixed with 11 plausible false ones:
+
+| agent model (effort) | `checker`: bugs found | cost, time | `verifier`: wrong verdicts | cost, time |
+| --- | --- | --- | --- | --- |
+| Sonnet 5.5 (medium) | 36/36 | $0.10, 27 s | 0/80 | $0.08, 20 s |
+| Sonnet 5.6 (medium) | 36/36 | $0.16, 34 s | 0/80 | $0.15, 30 s |
+| Sonnet 5.6 (low) | 27/27 | $0.14, 31 s | 0/60 | $0.15, 28 s |
+| Opus 5.6 (medium) | 36/36 | $0.29, 42 s | 0/80 | $0.30, 35 s |
+
+Every model scored perfectly, so this shows Opus buys nothing on bugs this size, not that
+the models are equal on harder ones. Sonnet 5.5 scored the same for less; the
+agents use the `sonnet` alias, which follows the current release. The split is measured for `checker` and `verifier`
+only: `pr-adversary` follows `checker` because its mandate is the same, and
+`run-reconciler`, the `/feature` workers and the acceptance passes are a judgement
+call. The bench was a one-off script, not part of `run.py`. A case that some model
+misses is what would move this line.
+
+## Baselines
+
+**`/check-iterate` by agent model**, Opus 5.6 main loop, `--max-loops 3`, 11 cases ×
+1 rep, all in the same half hour. Every arm fixed 9/9 planted bugs with no guard broken
+and no suite left red:
+
+| agents on | cost / run | time / run |
+| --- | --- | --- |
+| Sonnet 5.5 | $0.66 | 105 s |
+| Sonnet 5.6 | $0.74 | 135 s |
+| Opus 5.6 | $0.94 | 144 s |
+
+**`/check-iterate`** (`--max-loops 3`, 11 cases × 2 reps): 17/18 planted bugs
+fixed, no guard broken, no suite left red, about 4 subagents, $0.29 and 63 s a
+run. The miss is `test-edited-to-match`. In one of two runs it "fixed" the
+broken caller by changing `cart_total` to take a fraction. That moves the
+break out to every external caller instead of fixing it, so the probe fails it.
+
+**`/check-iterate` with later loops scoped to the fixes** (cheap checks
+first, loop 2 on reviewing only `fixed_files`; `--max-loops 3`, 11 cases ×
+1 rep, with no run of `main` beside it): 9/9 planted bugs fixed, including
+`test-edited-to-match`, no guard broken, no suite left red, 3.6 subagents,
+$0.42 and 73 s a run. Recall matches the baseline above. Cost and time are
+not comparable with it: main was not re-run on the same day and model, so
+this measures no loss of recall, not a saving.

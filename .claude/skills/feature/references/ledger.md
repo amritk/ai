@@ -27,6 +27,7 @@ Title `Feature: <slug>`, label `feature-run`, body:
 - flags: max-slices {N}, max-rounds {N}, {--no-merge if set}, {--next if set}, {--keep-lead if set}
 - follow-up: #{N} the run was started from (`/feature #N` on a `follow-up` issue), or "no"
 - verification: test `{cmd}` · coverage `{cmd}` · lint `{cmd}` · types `{cmd}`
+- install: {the `SessionStart` hook's install command, when workers start with more than one repo attached (`preconditions.md`, item 3), or "hook"}
 - required checks: {every check name that must conclude success at a PR's head, e.g. `test (shard 1..8)`, `lint`, `nish-cmp`}
 - ci → local: `{job}` → `{cmd}` · … 
 - skipped on PRs by design: `{job}` (`if: {condition}`) · … , or "none"
@@ -47,8 +48,8 @@ Title `Feature: <slug>`, label `feature-run`, body:
 | stage | owns | model | depends on | session | branch | PR | CI | rounds | state |
 |---|---|---|---|---|---|---|---|---|---|
 | api-types | `src/types/**` | sonnet | — | `session_01ABC…` | `feature/foo/api-types` | #41 | green | 2/3 (3,0) | merged |
-| api-client | `src/client/**` | lead | api-types | `session_01DEF…` | `feature/foo/api-client` | #42 | red | 3/3+1 (4,3,1) | fixing |
-| ui-panel | `src/ui/panel/**` | lead | api-client | — | — | — | — | — | pending |
+| api-client | `src/client/**` | opus | api-types | `session_01DEF…` | `feature/foo/api-client` | #42 | red | 3/3+1 (4,3,1) | fixing |
+| ui-panel | `src/ui/panel/**` | opus | api-client | — | — | — | — | — | pending |
 | _acceptance_ | — | sonnet | all | `session_01GHI…` | — | — | — | — | running |
 
 ## Close-out
@@ -104,7 +105,7 @@ Every action the lead takes is guarded by a check that it has not already happen
 | say a PR is waiting on people | not already logged for that PR at that head SHA |
 | merge | PR still open, and gate re-evaluated at the current head |
 | check a merged tree instead of updating (`merge-gate.md`, update rule 3) | no `merged-tree check` already logged for that head and that base SHA |
-| tell a worker to update from the default branch | either the PR's turn to merge and one of the update rules in `merge-gate.md` holds, or `rerun refused` is logged and this is the one merge that stands in for a red check's re-run at this head (any turn); and no update already logged for that base SHA |
+| tell a worker to update from the default branch | either the PR's turn to merge and one of the update rules in `merge-gate.md` holds, or `rerun refused` is logged or the red check has no run id, and this is the one merge that stands in for a red check's re-run at this head (any turn); and no update already logged for that base SHA |
 | re-arm a wake | `delete_trigger` the run's pending check-in (`list_triggers`), then one `send_later` with the fixed check-in text (SKILL Phase 4.6) |
 | subscribe to a PR | no `subscribed #N` in the log; logged when done, or `subscribe refused #N` once |
 | re-run a red check | no re-run already logged for that check at that head SHA, and no `rerun refused` anywhere in the log (then the worker merges the default branch instead, once per head, SKILL Phase 4.3) |

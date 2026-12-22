@@ -31,5 +31,5 @@ The skill and its references name GitHub operations the way the GitHub MCP tools
 | check suite complete | `-X GET R/commits/<sha>/check-suites --jq '.check_suites[] \| {app: .app.slug, status, conclusion}'`: complete when every suite's `status` is `completed` |
 | `actions_list` / `actions_get` | `-X GET "R/actions/runs?head_sha=<sha>"`; the default branch: `-X GET "R/actions/runs?branch=<default branch>&event=push&per_page=5"`; a run's jobs: `-X GET R/actions/runs/<id>/jobs` |
 | `get_job_logs` | `-X GET R/actions/jobs/<id>/logs > <scratchpad>/job-<id>.log`, then `tail` or `grep` the file; never print it |
-| re-run a job | `-X POST R/actions/jobs/<id>/rerun` — usually refused (403) in cloud; the flake policy says what replaces it (SKILL Phase 4.3) |
+| re-run failed jobs | `-X POST R/actions/runs/<run id>/rerun-failed-jobs`, once the run is `completed`: when, the run id and refusals are in `pickup` → "Writing to GitHub", rule 6. What replaces a refused re-run is in SKILL Phase 4.3 |
 | what the default branch requires | `-X GET R/rules/branches/<default branch>` (the `branches/<name>/protection` path needs admin and returns 403) |

@@ -1,6 +1,6 @@
 ---
 name: feature
-description: 'Take requirements, a plan or a GitHub parent issue to merged PRs on Claude Code cloud, one session per stage, reviewed and gated. Use for "build this feature", "ship this", "/feature #123", "/feature --next", or "build and merge this autonomously". Stops once, for plan approval.'
+description: 'Take requirements, a plan or a GitHub parent issue to merged PRs on Claude Code cloud, one session per stage, reviewed and gated. Use for "build this feature", "ship this", "/feature #123", "/feature --next", or "build and merge this autonomously". Stops once, for plan approval, unless the plan was approved already.'
 argument-hint: "[requirements | plan slug | #issue | --next] [--max-runs N] [--dry-run] [--max-slices N] [--max-rounds N] [--deadline <duration>] [--no-merge] [--no-qa] [--no-report] [--keep-lead] [--status <slug>] [--abort <slug>]"
 allowed-tools:
   - Read
@@ -71,6 +71,8 @@ allowed-tools:
 
 Requirements in, merged PRs out, on **Claude Code cloud**. One lead session plans the work and never writes code; each stage of the plan becomes one sibling cloud session, one branch, one PR; each PR is reviewed by fresh-context adversarial rounds and merged by the lead when the gate passes. Then the run checks whether what merged is what was asked for.
 
+Invoke with `/feature [requirements | plan slug | #issue | --next] [flags]`.
+
 **Arguments** (from `$ARGUMENTS`):
 
 - First non-flag token: a plan slug or path to execute, a parent issue (`#123` or its URL) to build in **issue mode**, or free-text requirements. Free text runs Phase 1; a slug whose file exists skips it; an issue runs it in issue mode.
@@ -139,7 +141,7 @@ With `--dry-run`, print the fan-out table (slice, branch, owns, model, depends-o
 
 ## Phase 3: Fan out
 
-Follow `references/fan-out.md` exactly. Take the next slices whose dependencies do not block development, up to `--max-slices`. **Check first, spawn second**: an existing branch or PR means the slice already runs. The brief and the standing rules are rendered from their templates, never written freehand. Write each session id into the ledger before the next spawn, subscribe to each PR when it appears, and arm the first check-in at 30 minutes.
+Follow `references/fan-out.md` exactly. Take the next slices whose dependencies do not block development, up to `--max-slices`. **Check first, spawn second**: an existing branch or PR means the slice already runs. The brief and the standing rules are rendered from their templates, never written freehand, and `model` is always set. Write each session id into the ledger before the next spawn, subscribe to each PR when it appears, and arm the first check-in at 30 minutes.
 
 ## Phase 4: The wake loop
 
@@ -155,7 +157,7 @@ Every wake runs the same stateless cycle. **Never trust context; re-derive.** A 
    - Feedback not yet in the log, from people, or from a bot on a converged PR → `references/merge-gate.md` → **Feedback on the PR**.
    - Not converged, and no round logged for its head → start the next round now, whatever CI says.
    - Converged, and its new head changes non-generated source → one delta pass (`references/review-loop.md`, step 0). Never merge such a head on your own reading.
-   - Red, suites complete → the failures go to the worker with the job logs, inside the round's batch when one is running. Never skip, disable or quarantine a test, and never relax a threshold. **One** re-run per failing check per head, logged; a check that fails twice at one head is real. A refused re-run (403, usual in cloud) is logged `rerun refused` once, and from then on the worker merging the default branch once stands in for it, whatever the merge order; if that merge pushes nothing, the check is an action item for the owner. A check that is red on the default branch too is not this slice's: log it, file its follow-up (`references/merge-gate.md`), and wait for the default branch.
+   - Red, suites complete → read the job logs. A check's first failure at this head that the log does not tie to code the slice changes is re-run, by you and without asking (`pickup` → "Writing to GitHub", rule 6). Every other failure goes to the worker with the logs, inside the round's batch when one is running. Never skip, disable or quarantine a test, and never relax a threshold. **One** re-run per failing check per head, logged for each check the call covers; a check that fails twice at one head is real. When a re-run is refused for lack of permission, log `rerun refused` once and name the missing permission in the close-out action items. From then on, and for any check with no run id, the worker merging the default branch once stands in for the re-run, whatever the merge order; if that merge pushes nothing, the check is an action item for the owner. A check that is red on the default branch too is not this slice's: log it, file its follow-up (`references/merge-gate.md`), and wait for the default branch.
    - Converged, CI pending → nothing; the result wakes the lead.
    - Converged and green → the merge gate. Non-blocking findings never cause a push of their own.
 

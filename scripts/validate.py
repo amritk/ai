@@ -199,8 +199,8 @@ for skill in skills:
     elif len(description) > DESCRIPTION_MAX:
         errors.append(f"{rel}: description is {len(description)} chars; Claude Code lists at most {DESCRIPTION_MAX}")
 
-    # `allowed-tools` pre-approves tools by their real names. The subagent tool
-    # is `Agent`; a `Task` entry grants nothing and every fan-out prompts.
+    # The subagent tool is `Agent`. `Task` is its old name, documented as an alias
+    # only for settings and agent definitions, so skills use the current one.
     for tool in list_items(fields.get("allowed-tools", "")):
         if tool == "Task":
             errors.append(f"{rel}: allowed-tools lists 'Task'; the subagent tool is 'Agent'")
