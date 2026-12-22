@@ -36,7 +36,7 @@ Title `Feature: <slug>`, label `feature-run`, body:
 - report: {publish | file}
 - sensitive extras: CODEOWNERS team globs `{glob}` · … · hook scripts `{path}` · … , or "none" (`merge-gate.md`, condition 7)
 - issue mode: parent #{N} · stages {stage-id} → #{n} · … (or "no" outside issue mode)
-- bounds: deadline {ISO timestamp} ({hours}h, proposed at sign-off) · no-branch 45m · no-commit 90m · acceptance silence 60m · re-runs 1 per check per head, or a default-branch merge once `rerun refused` is logged · check-ins 30→60→120m on no drift, capped at the shortest running silence timeout
+- bounds: deadline {ISO timestamp} ({hours}h, proposed at sign-off) · no-branch 45m · no-commit 90m, or 180m while the session is `working` · acceptance silence 60m · re-runs 1 per check per head, or a default-branch merge once `rerun refused` is logged · check-ins 30→60→120m on no drift, capped at the shortest running silence timeout
 
 ## Acceptance
 | # | criterion | static | qa | state |
@@ -104,6 +104,7 @@ Every action the lead takes is guarded by a check that it has not already happen
 | act on a feedback item | that review, comment or thread id not already in the log as `feedback <id>` |
 | say a PR is waiting on people | not already logged for that PR at that head SHA |
 | merge | PR still open, and gate re-evaluated at the current head |
+| check a merged tree instead of updating (`merge-gate.md`, update rule 3) | no `merged-tree check` already logged for that head and that base SHA |
 | tell a worker to update from the default branch | either the PR's turn to merge and one of the update rules in `merge-gate.md` holds, or `rerun refused` is logged or the red check has no run id, and this is the one merge that stands in for a red check's re-run at this head (any turn); and no update already logged for that base SHA |
 | re-arm a wake | `delete_trigger` the run's pending check-in (`list_triggers`), then one `send_later` with the fixed check-in text (SKILL Phase 4.6) |
 | subscribe to a PR | no `subscribed #N` in the log; logged when done, or `subscribe refused #N` once |

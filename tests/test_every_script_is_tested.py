@@ -14,8 +14,9 @@ import unittest
 
 from tests.helpers import ROOT
 
-# Fixture code under evals/fixtures is test data for the evals, not tooling.
-EXCLUDED = ("evals/fixtures/", "tests/")
+# Fixture code under evals/fixtures is test data for the evals, not tooling, and
+# evals/results holds gitignored copies of it while an eval runs.
+EXCLUDED = ("evals/fixtures/", "evals/results/", "tests/")
 
 
 def scripts() -> list[pathlib.Path]:

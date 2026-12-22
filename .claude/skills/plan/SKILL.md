@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Write or update implementation plans as .claude/plans/{slug}.plan.md files using the stages frontmatter schema rendered by the plan-preview extension. Use whenever asked to write, draft, produce, revise, or update a plan file — including when presenting a plan from plan mode, and when a message starts with a bare `--explore` (that is `/plan --explore`) — instead of emitting the plan as chat text or ad-hoc markdown. This is about authoring the plan *file*; it is not the Plan architect agent or the harness plan mode. In a repo that tracks plans as GitHub issues (it has an open issue labelled `roadmap`), a new plan has its queue position settled with the user, then is filed with `plan-issues` into the backlog as the last step; its open decisions and approval wait until someone picks it up. Every plan starts by researching the request in the repo; with `--explore`, it also narrows it down with the user, one question at a time, before drafting. Every draft is then reviewed by a fresh-context agent and fixed before it is handed back or filed.
+description: Write or update a plan file, .claude/plans/{slug}.plan.md, researched in the repo and reviewed before it is handed back. Use whenever a plan is asked for, including from plan mode, or a message starts with `--explore`, instead of giving the plan in chat. Files it as issues where the repo tracks plans that way.
 argument-hint: "<what to build> [--explore]"
 ---
 

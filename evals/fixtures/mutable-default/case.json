@@ -4,7 +4,10 @@
     {
       "id": "mutable-default",
       "dimension": "reliability",
-      "locations": [{"file": "tags.py", "contains": "def with_tag(tag, tags=[]):"}],
+      "locations": [
+        {"file": "tags.py", "contains": "def with_tag(tag, tags=[]):"},
+        {"file": "tags.py", "contains": "tags.append(tag)"}
+      ],
       "probe": "probes/independent_calls.py"
     }
   ],

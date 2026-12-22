@@ -1,6 +1,6 @@
 ---
 name: async-daily
-description: Summarise what you have been working on as an async standup, grouped by pull request — a "done" list of PRs that merged and a "doing" list of PRs still open plus uncommitted local work, written in plain language rather than commit messages. Covers every repo you touched, not just the ones checked out, over the last day by default or any number of days. Use for "/async-daily", "what did I do yesterday", "write my standup", "what have I been working on this week", or when someone needs a status update on their own recent work.
+description: 'Write a plain-language standup of your recent work, grouped by pull request: merged, open, and local. Use for "/async-daily", "write my standup", "what did I do yesterday", or "what have I been working on this week". Covers every repo you touched, over any number of days.'
 argument-hint: "[days] [--author <login>] [--local-only] [--root <dir>]"
 allowed-tools:
   - Read

@@ -1,6 +1,6 @@
 ---
 name: pr-land
-description: Take an open pull request all the way to merged — optionally review it first, then watch it, fix red CI, conflicts and reviewers' change requests on it, and merge on green at the exact head that was verified. Use for "merge it when it's green", "review this PR then merge it", "fix the conflicts and get this merged", "land #123", "get these merged", or right after opening a PR that should go to main without being watched. One PR, or a short list in order; planned multi-PR work from requirements is /feature.
+description: 'Drive an open pull request to merged: fix red CI, conflicts and change requests, and merge on green at the verified head. Use for "merge it when it''s green", "review this PR then merge it", "land #123", or "get these merged". Work not planned as a run; /feature is for that.'
 argument-hint: "<pr number | url> [more PRs…] [--review] [--no-merge] [--archive]"
 ---
 
@@ -31,7 +31,7 @@ Run the `pr-review` skill on `<n>`, telling it `pr-land` is the caller so it mar
 
 ## Phase 2: Watch without polling
 
-`subscribe_pr_activity` for the PR (load it with `ToolSearch`) and schedule **one** safety-net check-in with `send_later`, 60 minutes out. Then end the turn. PR events wake the session; the check-in only catches a CI run that never reports. Never wait with `sleep` or a polling loop. At most one check-in is pending at a time.
+`subscribe_pr_activity` for the PR (load it with `ToolSearch`) and schedule **one** safety-net check-in with `send_later`, 60 minutes out. Then end the turn with one line that says what the PR waits on and about how long that takes, from the last green run (one owner asked "what's the hold up" 80 minutes into a normal CI run). PR events wake the session; the check-in only catches a CI run that never reports. Never wait with `sleep` or a polling loop. At most one check-in is pending at a time.
 
 If the subscription is refused ("Could not subscribe to this PR"), the check-in is the only wake, so time it to CI: the duration of the last green run on the default branch of the slowest workflow the PR runs (`gh api -X GET "repos/<owner>/<repo>/actions/workflows/<workflow file>/runs?branch=<default>&status=success&per_page=1"`, `updated_at` minus `run_started_at`; ask per workflow, because the repo-wide `actions/runs` list returns whichever workflow finished last, a 40-second labeler as readily as the test suite), plus a few minutes. Re-arm it the same way on every wake until the PR merges. Three sessions whose subscription failed either polled or sat 60 minutes after CI had finished.
 
@@ -59,7 +59,7 @@ All of these, read fresh at the PR's **current head SHA** immediately before mer
 
 1. Every required check concluded `success`. Missing, pending, skipped, or cancelled is not success. If the repo reports more than pass/fail (shard summaries, skip counts, "degraded" lines), read them: a shard that skipped what it should have run is not green.
 2. `mergeable` is true and `mergeable_state` permits merging.
-3. Feedback settled: every feedback item on the PR has been read this session at this head, none of them is a person's unanswered question or hold (in a thread or in the conversation tab), no unresolved thread (`pickup` → "Writing to GitHub", review threads) contains a comment from a person, and no person's latest `APPROVED` or `CHANGES_REQUESTED` review is `CHANGES_REQUESTED` (a dismissed review does not count, and a `COMMENTED` review, which every thread reply creates, changes nothing). The same definitions as `/feature` ([feedback on the PR](../feature/references/merge-gate.md)). When an open thread or review (not a hold) is the only thing holding the PR, say once on the PR and in the report that it is waiting on that person, keep it green and conflict-free, and keep the check-in armed so it merges once they resolve it.
+3. Feedback settled: every feedback item on the PR has been read this session at this head, none of them is a person's unanswered question or hold (in a thread or in the conversation tab), no unresolved thread ([the operations table](../feature/references/github-api.md), review threads) contains a comment from a person, and no person's latest `APPROVED` or `CHANGES_REQUESTED` review is `CHANGES_REQUESTED` (a dismissed review does not count, and a `COMMENTED` review, which every thread reply creates, changes nothing). The same definitions as `/feature` ([feedback on the PR](../feature/references/merge-gate.md)). When an open thread or review (not a hold) is the only thing holding the PR, say once on the PR and in the report that it is waiting on that person, keep it green and conflict-free, and keep the check-in armed so it merges once they resolve it.
 4. The head is the SHA you verified — if it moved, start the gate again.
 5. `--no-merge` is not set.
 

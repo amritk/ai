@@ -1,6 +1,6 @@
 ---
 name: pr-merge
-description: Ship this session's work in one command — commit and push the branch, open a pull request for it (or reuse the open one), review it, fix red CI and merge conflicts on it, drive it to merged with /pr-land, then archive this session. Use for "/pr-merge", "open a PR, review and merge, then archive", "ship it and close the session", "PR this and merge it", or whenever the work in this session is done and should go to main with no more typing.
+description: 'Ship this session''s work in one command: commit, push, open the PR, review it, land it, archive the session. Use for "/pr-merge", "PR this and merge it", "open a PR, review and merge, then archive", or "ship it and close the session".'
 argument-hint: "[pr number | url] [--no-review] [--keep]"
 ---
 

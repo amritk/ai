@@ -1,6 +1,6 @@
 ---
 name: perf
-description: Make something measurably faster, or prove it cannot be made faster cheaply — name the metric and the hardware the result is judged on, take an interleaved same-machine baseline with a noise band, profile before changing code, keep output identical to the baseline, and end in a PR or a "no change, here is the data" page. Use for "/perf", "make X faster", "can we save any performance on…", "optimise the hot path", "profile this", "measure what X costs", "benchmark ours against theirs", "why is theirs so fast", "can we learn or use anything from <link>" (an article, a PR, another project), "did we get faster?", whenever a request sets perf ground rules ("a real improvement, not a benchmark trick", "no system tuning"), or whenever a speed claim is about to rest on a single run.
+description: Make something measurably faster, or show with data that it cannot be. Use for "/perf", "make X faster", "profile this", "benchmark ours against theirs", "did we get faster?", "can we use anything from <link>", or when a speed claim is about to rest on a single run.
 argument-hint: "[what to speed up, or the benchmark to beat] [--from <url>] [--target <hardware>] [--no-fix]"
 ---
 
