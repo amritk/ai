@@ -92,8 +92,7 @@ def copy_tree(src: pathlib.Path, dest: pathlib.Path) -> None:
         if path.is_file():
             target = dest / path.relative_to(src)
             target.parent.mkdir(parents=True, exist_ok=True)
-            # Not copy2: it keeps the source's mtime, so git can take a same-size
-            # head file for the base one it already staged and drop the edit.
+            # Not copy2: a kept mtime lets git miss a same-size edit between base and head.
             shutil.copy(path, target)
 
 

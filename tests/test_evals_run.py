@@ -171,15 +171,25 @@ class BuildRepoTest(TempDirTestCase):
         write(self.tmp / "fixtures" / "gone" / "base" / "keep.py", "k = 1\n")
         write(self.tmp / "fixtures" / "gone" / "base" / "drop.py", "d = 1\n")
         write(self.tmp / "fixtures" / "gone" / "head" / "keep.py", "k = 2\n")
-        # A checkout gives same-second mtimes; with the sizes equal too, git once missed this edit.
-        for side in ("base", "head"):
-            os.utime(self.tmp / "fixtures" / "gone" / side / "keep.py", (1_000_000_000, 1_000_000_000))
 
         with mock.patch.object(run, "FIXTURES", self.tmp / "fixtures"):
             repo = run.build_repo({"name": "gone"}, self.tmp / "work", None)
 
         self.assertEqual(git_out(repo, "ls-tree", "-r", "--name-only", "main").split(), ["drop.py", "keep.py"])
         self.assertEqual(git_out(repo, "ls-tree", "-r", "--name-only", "feature").split(), ["keep.py"])
+        self.assertEqual(git_out(repo, "show", "feature:keep.py"), "k = 2\n")
+
+    def test_build_repo_commits_a_same_size_edit_with_an_unchanged_mtime(self):
+        """Git skips a file whose size and timestamp match its index, so copies must not keep the fixture's mtime."""
+        for side, body in (("base", "k = 1\n"), ("head", "k = 2\n")):
+            path = self.tmp / "fixtures" / "same" / side / "keep.py"
+            write(path, body)
+            os.utime(path, (1_700_000_000, 1_700_000_000))
+        write(self.tmp / "fixtures" / "same" / "base" / "drop.py", "d = 1\n")
+
+        with mock.patch.object(run, "FIXTURES", self.tmp / "fixtures"):
+            repo = run.build_repo({"name": "same"}, self.tmp / "work", None)
+
         self.assertEqual(git_out(repo, "show", "feature:keep.py"), "k = 2\n")
 
 
