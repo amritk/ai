@@ -92,7 +92,8 @@ def copy_tree(src: pathlib.Path, dest: pathlib.Path) -> None:
         if path.is_file():
             target = dest / path.relative_to(src)
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(path, target)
+            # Not copy2: a kept mtime lets git miss a same-size edit between base and head.
+            shutil.copy(path, target)
 
 
 def extract_claude_dir(ref: str, dest: pathlib.Path) -> pathlib.Path:
