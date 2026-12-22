@@ -12,17 +12,15 @@ A slice is a plan **stage**. Get these right in Phase 1 and the rest of the run 
 - **Development order vs merge order.** A dependency between stages blocks the *merge*, not necessarily the *work*. Only make a stage wait to start if it genuinely cannot be written against `main` — usually because it consumes an interface the other stage introduces.
 - **Do not split a chain.** When stage B has to wait to *start* on stage A, because it consumes the interface A introduces, and the two together still pass "one PR's worth", make them one stage. A split chain buys no parallelism: B idles until A merges. It does cost a second session, PR, review loop, and merge, and a handoff through `main` that drops everything A's worker learned while it built the interface. Split a chain only when the combined stage would fail the one-PR test, or when A is worth merging on its own if B stalls.
 
-**Model (optional).** A stage may carry a `**Model:** sonnet` line next to `Owns:`. Its worker then runs on Sonnet instead of inheriting the lead's model. Use it only for stages whose todos leave no design choices: adding types or schemas already specified in the plan, renames and moves, config or fixture additions, a mechanical change copied across many files. Leave it off anything that designs an interface, touches concurrency or security, or has a todo phrased as a decision. A cheaper worker that needs one extra review round has already cost more than it saved. So when in doubt, leave it off. The human sees every `Model:` line at sign-off.
-
 **Shared (append-only), optional, plan-level.** Some files every stage appends to and none rewrites: a test runner's list (`tests/run.js`), a benchmarks table (`docs/BENCHMARKS.md`). Owning one in a single stage serialises every other stage behind it for a one-line append. List such files once in the plan's body as `**Shared (append-only):**`. Any stage may append to them, no stage may remove or rewrite their existing lines, and a conflict in one is resolved by keeping both sides. Pre-flight, standing rule 3 and the gate (`merge-gate.md`, condition 6) read the list; anything not a pure append is a scope finding.
 
-`Owns` and `Model` live in the stage's body section rather than the frontmatter on purpose: the `plan` skill's stages schema is fixed and the plan-preview extension renders it, so the run's own metadata stays out of it.
+`Owns` lives in the stage's body section rather than the frontmatter on purpose: the `plan` skill's stages schema is fixed and the plan-preview extension renders it, so the run's own metadata stays out of it.
 
 ## Pre-flight — check the slicing before anyone is spawned
 
 Run this in Phase 1, against the plan file, before the plan is put to the human. Every check is mechanical, it costs seconds, and each one fails hours later as a stuck worker or a conflict between two sessions you started yourself.
 
-1. **Every stage is complete.** A `goal`, a `verification` that is a runnable command and not a description of one, an `Owns:` line, and at least one todo. A stage missing any of them cannot be rendered into a worker brief. A `Model:` line, if present, says `sonnet` and nothing else.
+1. **Every stage is complete.** A `goal`, a `verification` that is a runnable command and not a description of one, an `Owns:` line, and at least one todo. A stage missing any of them cannot be rendered into a worker brief.
 2. **`Owns` globs resolve.** Match each glob against `git ls-files`. A glob matching nothing is either a typo or a stage that only creates new files — confirm which, because the first one silently gives a worker no lane at all.
 3. **Concurrent stages are disjoint.** Expand every glob to the real paths it matches and intersect each pair of stages that can run at the same time. Any shared path is a conflict the lead would otherwise discover as two PRs touching one file. Give it to one stage and put a merge-order edge on the other, or, when every stage only appends to it, put it on the plan's `Shared (append-only)` list.
 4. **Every file the work needs is owned.** Walk the todos for files they plainly have to touch — the router table, the barrel export, the migration directory, the lockfile — and check each falls inside exactly one stage's globs. A file no stage owns is a worker blocked by construction: it cannot do its todo and it cannot widen its scope, so it stalls or cheats.
@@ -51,7 +49,7 @@ For each slice, in this order:
 | `tags` | `["feature:<slug>", "feature-slice:<stage-id>"]` |
 | `permission_mode` | never `plan` — an unattended worker will block forever at the approval prompt. Use the least permissive mode that still lets it push and open a PR unprompted |
 | `environment_id` | omit to inherit the lead's environment, which is almost always right |
-| `model` | `claude-sonnet-5-5` if the stage has `Model: sonnet`; otherwise omit to inherit the lead's model. A respawn keeps the stage's model |
+| `model` | `claude-opus-5-6`, always, respawns included: omitting it inherits the lead's model |
 
 **3. Record the returned session id in the ledger before spawning the next slice.** This is not bookkeeping: a lead that takes the run over has no other copy. `list_sessions` with `children: true` lists only the sessions the calling session created, so it can recover an id this lead lost, but not one a dead lead spawned, and tag filtering is OAuth-only and errors for in-session callers. A lead with no id can only find the *branch*, and has to respawn to touch the work again.
 

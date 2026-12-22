@@ -129,7 +129,7 @@ skills and nothing else.
 
 `check` changes nothing but the plan file it writes. `check-iterate` and `plan-execute` stage their work; neither commits.
 `debug` edits but never stages or commits. `async-daily`, `pr-triage`, `session-report`, and `qa` are read-only in the repo; `pr-triage`, `session-report` and `qa` each publish an artifact, and `session-report` may comment its link on the branch's PR. `qa` is the only skill here that acts on a running app, so it confirms the target with you before it starts and refuses destructive checks against production.
-`perf` edits and may open a PR for a measured win. `pr-review` posts one `COMMENT` review and changes no code; `--dry-run` and `--branch` post nothing. `pr-land` pushes fixes only to a
+`steward`, `pr-land` and `feature` re-run a failed CI job without asking, once per check per head. `perf` edits and may open a PR for a measured win. `pr-review` posts one `COMMENT` review and changes no code; `--dry-run` and `--branch` post nothing. `pr-land` pushes fixes only to a
 branch you own or asked it to drive, and merges only the PRs you named — asking it is
 the approval.
 `pr-merge` commits, pushes, and opens a PR for this session's branch, then hands it to `pr-land`;
@@ -149,7 +149,7 @@ handed it an existing plan file by name.
 | `verifier` | Read-only refuter. Takes another reviewer's findings and defaults to `REFUTED`, confirming only what it can trace itself. The two agents have opposite mandates on purpose: a finding has to survive both before anyone edits. |
 | `run-reconciler` | Read-only state collector for one `feature` wake. Checks every ledger row (or just the one whose PR caused the wake) against GitHub and the worker sessions and returns only the rows that drifted; in `gate` mode it returns the merge gate's facts for one PR at its head. Either way, raw PR and CI payloads never fill the long-lived lead's context. |
 
-All four run on Sonnet 5.5, the reviewers at medium effort and `run-reconciler` at low, since collection is wide and parallel and the judgment calls stay with the orchestrator.
+All four run on Opus 5.6, the reviewers at medium effort and `run-reconciler` at low, since collection is wide and parallel and the judgment calls stay with the orchestrator.
 
 **Conventions**
 
@@ -282,3 +282,9 @@ an agent file cannot point at a shared reference, so the copies are compared ins
 5. `python3 scripts/validate.py`.
 6. If it changes how `check`, `check-iterate`, or their agents behave, run the
    eval (`evals/`) against `main` before merging.
+
+## License
+
+[MIT](LICENSE), except `.claude/skills/openapi-glossary/`: it is adapted from
+[apisyouwonthate/api-glossary](https://github.com/apisyouwonthate/api-glossary),
+which states no license, so this one grants nothing over its text.

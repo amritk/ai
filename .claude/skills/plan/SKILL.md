@@ -29,7 +29,7 @@ A message that starts with `--explore` but no `/plan` is this skill with the fla
 
 ## Research first
 
-Before drafting any plan, read what bears on the request: the code it touches, the plans in `.claude/plans/` (one may already cover it, or the new one may depend on or collide with it), related open issues, and recent history in the area. For broad reading, spawn an `Explore` agent with `model: "sonnet"` and keep its conclusions, not the files. Scale it to the request: a one-file change needs that file and its callers, not a survey. What the research settles goes into the plan as fact, and a question the repo answers is never put to the user.
+Before drafting any plan, read what bears on the request: the code it touches, the plans in `.claude/plans/` (one may already cover it, or the new one may depend on or collide with it), related open issues, and recent history in the area. For broad reading, spawn an `Explore` agent with `model: "opus"` and keep its conclusions, not the files. Scale it to the request: a one-file change needs that file and its callers, not a survey. What the research settles goes into the plan as fact, and a question the repo answers is never put to the user.
 
 ## Explore mode
 
@@ -47,7 +47,7 @@ If the user dismisses a prompt, stop asking: draft on the assumptions so far, an
 
 Every plan is reviewed with fresh eyes once it is drafted and its frontmatter parses, before it is handed back or filed with `plan-issues`. The agent that wrote the plan is already sure it works, so the review comes from one that has not seen how it was reached. When `/feature` drafts the plan in its Phase 1, the review runs there after slicing and pre-flight, so it sees the plan that goes to sign-off (`feature` → Phase 1, step 4).
 
-1. **Spawn one reviewer.** One `general-purpose` agent with `model: "sonnet"`. Give it the plan file's path, the brief, and the repo; not your reasoning, your research notes or the options you rejected. The brief is the confirmed understanding in `--explore`, and otherwise the request as the user gave it, word for word.
+1. **Spawn one reviewer.** One `general-purpose` agent with `model: "opus"`. Give it the plan file's path, the brief, and the repo; not your reasoning, your research notes or the options you rejected. The brief is the confirmed understanding in `--explore`, and otherwise the request as the user gave it, word for word.
 2. **Ask it to find what would make the plan fail,** each finding with the plan line and the file or command that shows it:
    - a deliverable the brief asks for that no stage or todo covers, or a stage that does work the brief did not ask for;
    - a todo with no done-signal, or one too big to check;
