@@ -47,7 +47,7 @@ The reviewer (SKILL → **Review the draft**) reads the draft as its builders wi
 
 ## 5. Approve
 
-Show the plan in chat, briefly: the goal, what is out of scope, the stages with one line each, the acceptance criteria, the assumptions, the merges approved in advance, the PRs that will still wait for the owner, and anything under **Before the run** (below). Then ask once with `AskUserQuestion`:
+Show the plan in chat, briefly: the goal, what is out of scope, the stages with one line each, the acceptance criteria, the assumptions, the merges approved in advance, the PRs that will still wait for the owner, any `Model:` line or shared numbered registry (`feature` → `references/fan-out.md`), and anything under **Before the run** (below). Then ask once with `AskUserQuestion`:
 
 - **Approve (Recommended).** The description says what approving allows: a `/feature` run builds it without asking again, merges each PR itself once review and CI pass (or leaves the merging to a person, where the repo requires that), hands its report over as a file, and stops at the deadline, given in hours.
 - **Change something.** Talk it through, fix the plan, and ask again.

@@ -153,7 +153,7 @@ Every wake runs the same stateless cycle. **Never trust context; re-derive.** A 
 2. **Write back** every drifted row and log the drift, each line stamped with `date -u +%FT%TZ` (`references/ledger.md`).
 3. **Act on one thing per row**, the first that applies:
    - Worker `failed`, or silent past a timeout (`references/fan-out.md`) → respawn once; escalate on the second failure.
-   - PR body opens `Blocked:` on a file outside its `Owns` → amend-respawn (`references/fan-out.md` → **Amending a slice's Owns**), never a message. On anything else → answer it as "The plan answers first" says and send the answer template, or, when only the owner can, escalate with the question as a decision request (`references/merge-gate.md`, **Escalation**). No review round starts while the line is there.
+   - PR body opens `Blocked:` on a file outside its `Owns` → amend-respawn (`references/fan-out.md` → **Amending a slice's Owns**), never a message. On anything else → answer it as "The plan answers first" says and send the answer template, or, when only the owner can, escalate with the question as a decision request (`references/merge-gate.md`, **Escalation**). Act once per question: log `#<pr> blocked: <question> answered | asked`, and leave a logged one alone until the worker pushes or the owner answers. No review round starts while the line is there.
    - PR conflicted → the worker gets the update template. The lead never resolves conflicts or pushes to a worker's branch.
    - Feedback not yet in the log, from people, or from a bot on a converged PR → `references/merge-gate.md` → **Feedback on the PR**.
    - Not converged, and no round logged for its head → start the next round now, whatever CI says.
