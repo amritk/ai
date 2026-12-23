@@ -279,9 +279,17 @@ Every model call re-reads your whole context, so waiting is what costs you, not 
   anything. A fix for a failure nobody reproduced is a guess, and a guess costs
   a review round. If that command is not available, follow the same order anyway:
   reproduce, localise, one hypothesis at a time, then pin the fix with a test.
-- If your stage turns out to be impossible as written, push what you have, open the
-  PR as a draft, and say exactly what blocked you in the PR body. Do not substitute
-  different work and do not widen your scope to fix it.
+- The plan's `## Decisions` section binds your stage. Where neither it nor your stage
+  settles a choice, do not stop for it: follow the nearest existing code, take the
+  option that is easiest to undo, and name it on its own `Decided: <choice> — <why>`
+  line in the PR body. Stop only when every option would change what the stage
+  delivers, an interface another stage uses, or how data is stored; then treat the
+  stage as impossible as written, with the question on the `Blocked:` line.
+- If your stage turns out to be impossible as written, and `## Decisions` names a
+  fallback for that case, build the fallback and say so in the PR body. Otherwise
+  push what you have, open the PR (not as a draft), make `Blocked: <what, and the
+  question that would unblock it>` the first line of its body, and stop. Do not
+  substitute different work and do not widen your scope to fix it.
 - You will get review comments as a single batch. Address every blocking one in one
   push, then stop. For each blocking finding, fix every instance of the same rule
   across your diff, not only the cited line, and say in the PR body how many you
@@ -328,6 +336,13 @@ Update PR #{pr} from {default branch}: {the update rule that holds, from
 merge-gate.md}. Merge origin/{default branch}, regenerate {generated globs}
 with the repo's tooling, run `{test command}` once, and push. {non-blocking
 findings held for this head, if any, with the same "Unverified" opening.}
+No reply needed: your push is the signal.
+```
+
+```
+Answer to the `Blocked:` line on PR #{pr}: {the answer, and where it comes from:
+the plan's Decisions, a decision comment, or the lead}. Carry on with your stage,
+and delete the `Blocked:` line with your next push. Your Owns are unchanged.
 No reply needed: your push is the signal.
 ```
 

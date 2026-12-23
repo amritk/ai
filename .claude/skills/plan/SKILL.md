@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Write or update a plan file, .claude/plans/{slug}.plan.md, researched in the repo and reviewed before it is handed back. Use whenever a plan is asked for, including from plan mode, or a message starts with `--explore`, instead of giving the plan in chat. Files it as issues where the repo tracks plans that way.
+description: Write or update a plan file, .claude/plans/{slug}.plan.md, asking every question the build could raise up front, then reviewed and approved. Use whenever a plan is asked for, including from plan mode, or a message starts with `--explore`, instead of giving the plan in chat. Files it as issues where the repo tracks plans that way.
 argument-hint: "<what to build> [--explore]"
 ---
 
@@ -16,14 +16,18 @@ A plan without a populated `todos` list (flat, or inside every stage) is incompl
 
 Invoke as `/plan <what to build> [--explore]`.
 
-Every plan starts with **research** (below), with or without the flag. Then:
+The aim is a plan that can be built without coming back to the user, so every question the build could raise is asked here. The steps, with or without the flag:
 
-- **Default: plan what was asked.** Take the request as the spec and ask nothing before drafting. Where the request leaves something open, take the reading the research and the request best support and say so in `## Approach`. A choice that only the user can make, and that changes the stages, becomes a `### Decision needed` in its stage. In a repo that tracks plans as issues, whoever picks the plan up asks about those (`pickup` → "Approving a backlog plan").
-- **`--explore`: narrow it down with the user first.** Use this when the request is a direction rather than a spec. It adds the back-and-forth in **Explore mode** below before the plan is drafted.
+1. **Research** (below).
+2. **Ask.** Read `<skill dir>/references/questions.md` and follow it: find every point where a builder would have to stop or guess, settle what the repo answers, and ask the rest, up to four questions a prompt.
+3. **Draft,** as the rest of this skill says. A staged plan is also sliced and pre-flighted (**Stages a run can build**).
+4. **Review the draft** (below). No plan skips it. Ask any question it turns up.
+5. **Approve.** One prompt, as `questions.md` says. An approved plan is built by `/feature` without another stop.
+6. **File it,** where the repo tracks plans as issues.
 
-Either way, the draft then goes through **Review the draft** (below) before it is handed back or filed. No plan skips it.
+**`--explore`** is for a request that is a direction rather than a spec. Before step 2, say in a few lines of chat what exists now, what the request seems to mean against it, and the two or three ways it could go, so a wrong premise is corrected cheaply. After the questions, restate the goal, what is in and out of scope, and how done will be judged, then ask once: **Looks right (Recommended)** or **Change something**. The confirmed statement becomes `## Context`, `## Out of scope` and `## Acceptance`.
 
-Ignore `--explore` when no one is there to answer, as in `/feature` issue mode. Plan from the request and say that the flag was ignored.
+With no one there to answer, ignore `--explore`, ask nothing, and say so.
 
 A message that starts with `--explore` but no `/plan` is this skill with the flag. In a repo with `.claude/plans/`, a plan made in the harness plan mode is still a plan file: write it to `.claude/plans/{slug}.plan.md` in this schema, not only to `~/.claude/plans/`, where one past run's plan landed and the repo never saw it.
 
@@ -31,23 +35,15 @@ A message that starts with `--explore` but no `/plan` is this skill with the fla
 
 Before drafting any plan, read what bears on the request: the code it touches, the plans in `.claude/plans/` (one may already cover it, or the new one may depend on or collide with it), related open issues, and recent history in the area. For broad reading, spawn an `Explore` agent with `model: "sonnet"` and keep its conclusions, not the files. Scale it to the request: a one-file change needs that file and its callers, not a survey. What the research settles goes into the plan as fact, and a question the repo answers is never put to the user.
 
-## Explore mode
+## Stages a run can build
 
-The aim is a plan the user recognises as what they meant, reached with as few questions as possible. Every question costs the user's attention, so the research answers what it can. After **Research first**:
-
-1. **Say what you found.** In a few lines of chat: what exists now, what the request seems to mean against it, and the two or three ways it could reasonably go. This is where the user corrects a wrong premise cheaply.
-2. **Ask only what changes the plan.** A question qualifies when its answer changes the stages, the scope or the acceptance criteria. Ask about intent, scope and priorities, which only the user knows; leave the how to the draft. Ask with `AskUserQuestion`, one question at a time, each written as `decide` writes them (`decide` → Procedure, step 4): the question stands alone, the recommended option first, at most three options plus **Skip for now**, and discussing happens under "Other". This holds for every question this skill puts to the user, never prose in chat: state the problem in plain words with one concrete example, and say in each option what choosing it leads to. A decision id, stage id or option letter is never the content; one owner, asked to pick "option B" for "D10", had to reply asking what the question was. Each question states the assumption the draft will take if it is skipped. When an answer opens new ground, research it before the next question. Most requests need three questions or fewer. Past about six, stop asking and draft on the assumptions.
-3. **Confirm the understanding.** Restate it in chat: the goal, what is in scope, what is out of scope, and how done will be judged. Then ask once with `AskUserQuestion`: **Looks right (Recommended)** or **Change something**. A change goes back to step 2 for that point only. The confirmed statement becomes the plan's `## Context`, `## Out of scope` and `## Verification`.
-4. **Draft**, as the rest of this skill says.
-5. **Review the draft** (below), giving the reviewer the confirmed understanding as the brief. A gap only the user can decide may be one more question here, in a repo that does not file plans.
-
-If the user dismisses a prompt, stop asking: draft on the assumptions so far, and list them in `## Approach`. The filing step that follows does not ask again about anything settled here.
+In a staged plan, **one stage is one worker, one branch and one PR**. Slice it by `feature` → `references/fan-out.md` → **Slicing rules**, give each stage's body section its `**Owns:**` line and make its `verification` a command, then run that file's **Pre-flight** and fix the plan until it passes. Done here, it cannot surface later as a change to a plan the user already approved.
 
 ## Review the draft
 
-Every plan is reviewed with fresh eyes once it is drafted and its frontmatter parses, before it is handed back or filed with `plan-issues`. The agent that wrote the plan is already sure it works, so the review comes from one that has not seen how it was reached. When `/feature` drafts the plan in its Phase 1, the review runs there after slicing and pre-flight, so it sees the plan that goes to sign-off (`feature` → Phase 1, step 4).
+Every plan is reviewed with fresh eyes once it is drafted and its frontmatter parses, before it is handed back or filed with `plan-issues`. The agent that wrote the plan is already sure it works, so the review comes from one that has not seen how it was reached.
 
-1. **Spawn one reviewer.** One `general-purpose` agent with `model: "sonnet"`. Give it the plan file's path, the brief, and the repo; not your reasoning, your research notes or the options you rejected. The brief is the confirmed understanding in `--explore`, and otherwise the request as the user gave it, word for word.
+1. **Spawn one reviewer.** One `general-purpose` agent with `model: "sonnet"`. Give it the plan file's path, the brief, and the repo; not your reasoning, your research notes or the options you rejected. The brief is the request as the user gave it, word for word, plus the answers they gave (and in `--explore`, the confirmed statement).
 2. **Ask it to find what would make the plan fail,** each finding with the plan line and the file or command that shows it:
    - a deliverable the brief asks for that no stage or todo covers, or a stage that does work the brief did not ask for;
    - a todo with no done-signal, or one too big to check;
@@ -55,9 +51,10 @@ Every plan is reviewed with fresh eyes once it is drafted and its frontmatter pa
    - a file, symbol or caller the work must change that no todo names, or a path or symbol the plan names that does not exist;
    - `verification` or `## Verification` commands that cannot run as written in this repo;
    - a claim in the body that the code contradicts;
-   - a collision with another plan in `.claude/plans/`.
+   - a collision with another plan in `.claude/plans/`;
+   - for each stage, read as the agent that has to build it alone: a point where it would have to stop, guess, or wait for a person, and that the plan does not settle.
    It reads the code to check each one and reports only what it can show. It does not rewrite the plan or suggest style edits.
-3. **Act on every finding.** Check it against the code yourself, since a reviewer can be wrong. Fix what has a factual answer in the plan. Turn what only the user can decide into a `### Decision needed` in its stage. Drop what does not hold up, and keep the reason. Re-validate the frontmatter after the fixes.
+3. **Act on every finding.** Check it against the code yourself, since a reviewer can be wrong. Fix what has a factual answer in the plan. Ask what only the user can decide (`questions.md`, step 4); unanswered with no safe assumption, it becomes a `### Decision needed` in its stage. Drop what does not hold up, and keep the reason. Re-validate the frontmatter after the fixes, and re-run the pre-flight if one touched an `Owns`.
 4. **Review once more only if the fixes changed the stages:** a stage added, removed, split or reordered. Give a fresh reviewer the new file and the same brief. Stop after two reviews; anything still open goes in `## Approach` as a known risk.
 5. **Say what the review changed** when handing back: the findings fixed, any that became decisions, and any dropped with the reason. Do not add a review section to the plan file itself.
 
@@ -109,15 +106,14 @@ In a repo that tracks plans as GitHub issues (the `plan-issues` skill), a plan m
 
 ### Filing the plan: the last step
 
-In such a repo, a plan this skill writes is filed as issues before the skill hands back, so the work can be picked up at once. Skip this step when `/feature` is drafting the plan in its Phase 1: a run's plan files nothing until its sign-off, and a run that wants issues uses issue mode.
+In such a repo, a plan this skill writes is filed as issues before the skill hands back, so the work can be picked up at once. Skip this step when `/feature` is drafting the plan in its Phase 1: a run that wants issues uses issue mode. In a repo with no such issues, the plan file is the record. Only if the user picked **Approve**, add `**Approved:** by the owner, YYYY-MM-DD, against <default branch> @ <sha>` to `## Decisions`, and say that `/feature <slug>` builds it.
 
-1. **Does the repo track plans as issues?** This comes after **Review the draft**, so what is filed is the reviewed plan. Take `owner/repo` from `git remote get-url origin` and look for an open issue labelled `roadmap` (`gh api -X GET 'repos/<owner/repo>/issues?state=open&labels=roadmap'`, `pickup` → "Writing to GitHub"). If there is none, stop here: the plan stays a file.
-2. **Ask where it goes in the queue,** unless the user already said, with `AskUserQuestion`, a question that stands alone, the way `decide` asks (`decide` → Procedure, step 4). The options are the end of the queue (the highest `priority:` among the plans in `.claude/plans/` plus 10), next, or a named place, each named by what the neighbouring plans do ("before the search rewrite"), not by their ids. The answer becomes its `priority:`, set against the other plans'. A dismissed prompt means the end of the queue.
-
-   Ask nothing else. The plan is filed as backlog, with no `ready` label, and its `### Decision needed` sections stay open, with no `needs-decision` label, so `/decide` does not ask them ahead of the work. They are asked, and the plan approved, when someone picks it up, against the code as it is then (`pickup` → "Approving a backlog plan"). An answer the user gives while the plan is being drafted is still written in as fact.
+1. **Does the repo track plans as issues?** Take `owner/repo` from `git remote get-url origin` and look for an open issue labelled `roadmap` (`gh api -X GET 'repos/<owner/repo>/issues?state=open&labels=roadmap'`, `pickup` → "Writing to GitHub"). If there is none, stop here: the plan stays a file.
+2. **Where it goes in the queue** is asked in the approval call, unless the user already said. The options are the end of the queue (the highest `priority:` among the plans in `.claude/plans/` plus 10), next, or a named place, each named by what the neighbouring plans do ("before the search rewrite"), not by their ids. The answer becomes its `priority:`, set against the other plans'. A dismissed prompt means the end of the queue. If a stage still has a `### Decision needed`, add `labels: [needs-decision]` to it, but only when the plan was approved: in a backlog plan it stays unlabelled, and is asked at pickup.
 3. **File it.** Run the `plan-issues` skill on this one file (`/plan-issues .claude/plans/<slug>.plan.md`). It matches each stage against the open issues first, files the parent and its stages, places the parent under the `roadmap` issue by priority, and records every number in the plan. The same applies when this skill adds stages to a plan that is already filed (it has `issue:`): `plan-issues` files only what is new, and reopens the parent if it was closed.
 4. **Open the PR.** Once the issues are filed and their numbers are recorded in the plan, `plan-issues` commits the plan file, pushes it and opens a pull request that holds only the plan change (`plan-issues` → Procedure, step 7). Running `/plan` is the request for that PR. The issues link to the plan file on the default branch, so they show the old plan, or none, until this PR merges. Do not merge it or wait for CI here: landing it is a separate step for the owner, or `/pr-land`.
-5. **Report and finish.** Report the PR link, the parent issue, that it sits in the backlog until someone picks it up (with the open decisions that will be asked then), the stages it created, the open issues it matched, and where the plan sits in the queue. End by saying that this session is done: the plan is filed, the PR is open, and merging the PR is the only step left. Then stop. Do not start building a stage in the same session.
+5. **Record the approval,** only if the user approved the plan. Do it last, because it lets a run start: post the approval comment on the parent and add `ready`, as `pickup` → `references/approving.md` → **Recording an approval** says. Each stage labelled `needs-decision` gets its decision request (`decide` → "Asking for a decision"). Otherwise the parent stays backlog. An update to a plan that is already approved gets the same prompt, and an approval posts a new comment. Without one, file each new stage with `labels: [needs-decision]`, because the parent's `ready` would otherwise let a run build it, and post its decision request: whether to build this stage as written in the plan at that commit, with its assumptions and any `**Pre-approved:**` line quoted. That answer is the stage's approval.
+6. **Report and finish.** Report the PR link, the parent issue, whether it is approved or waits in the backlog (with the open decisions that will be asked at pickup), the stages created, the open issues matched, where the plan sits in the queue, and anything under **Before the run**. End by saying that this session is done: the plan is filed, the PR is open, and merging the PR is the only step left. An approved plan can be built before it merges, with `/feature #<parent>`. Then stop. Do not start building a stage in the same session.
 
 ## Todos — a checklist of deliverables, not the spec
 
@@ -169,8 +165,9 @@ Recommended sections, in order — drop any that don't apply (a one-file change 
 1. `## Context` / `## Problem` — what exists now and why the change is needed. A few sentences, not a narrative.
 2. `## Approach` — key decisions and their rationale; include only when there's a real choice to justify (naming, algorithm, layout). Skip for mechanical work.
 3. One `## <section>` per deliverable (or per stage) — the actual work: what to do, which files, a short code/interface sketch. Every todo traces to one of these.
-4. `## Out of scope` — what this deliberately does **not** change. Guards against scope creep.
-5. `## Tests` — what to cover; name the existing test files to mirror.
-6. `## Verification` — the exact commands to run before it's done (e.g. the scoped unit-test, type-check, and format commands for the packages the plan touches).
+4. `## Decisions` and `## Acceptance` — for a staged plan, as `questions.md` → **What goes in the plan** shows.
+5. `## Out of scope` — what this deliberately does **not** change. Guards against scope creep.
+6. `## Tests` — what to cover; name the existing test files to mirror.
+7. `## Verification` — the exact commands to run before it's done (e.g. the scoped unit-test, type-check, and format commands for the packages the plan touches).
 
 Use tables for file→role maps, fenced blocks for interfaces/config, and `mermaid` for non-trivial flows. If a section is trending long, ask whether it's actually two deliverables that should split into two todos (or two stages).
