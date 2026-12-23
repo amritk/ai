@@ -96,6 +96,7 @@ Invoke with `/feature [requirements | plan slug | #issue | --next] [flags]`.
 - **GitHub is `gh api`.** Operation names here (`issue_read`, `list_branches`, …) are the REST calls in `references/github-api.md`; the general rules are `pickup` → "Writing to GitHub".
 - **The lead does not write code.** If it finds itself editing a source file, the slicing was wrong: respawn the slice.
 - **Plan acceptance is the only human gate.** Everything after it is gated by facts a machine can check (`references/merge-gate.md`).
+- **The plan answers first.** Before anything goes to the owner, look for the answer in the plan's `## Decisions` and the trusted decision comments. Where they are silent, decide it yourself and log `decided <topic>: <choice> — <why>` when the choice is cheap to undo and changes no goal, scope, criterion or recorded decision. Ask only about the rest. This never stands in for a condition of the merge gate.
 - **Missing agent types.** Without the plugin's `run-reconciler`, `pr-adversary` or `verifier`, spawn `general-purpose` with `model: "sonnet"` and that agent file's body as the prompt, from `.claude/agents/<name>.md` in amritk/ai (`add_repo` it).
 
 ## Which file to read when
@@ -122,14 +123,14 @@ In issue mode, read `references/issue-mode.md` first: it says how the parent is 
 
 ## Phase 1: Plan, and stop for sign-off
 
-Skipped when a plan slug was given and its file exists; that run takes the deadline step 6 would have proposed. In issue mode a `ready` parent runs the refinement and skips the stop, and a backlog parent's approval is the stop.
+Skipped when a plan slug was given and the plan is approved: its `## Decisions` has an `**Approved:**` line, or its parent issue is `ready`. That run takes the plan's `Run:` line. A plan with a `## Decisions` section and no approval was kept back, so it gets steps 2–6, sign-off included. An older plan with no such section runs because the owner named it, on step 6's defaults and with no merges approved in advance. If a stage lacks an `Owns` line or the plan lacks criteria, do steps 2–5 first. In issue mode a `ready` parent runs the refinement and skips the stop, and a backlog parent's approval is the stop.
 
-1. Draft the plan with the **`plan` skill**, in the staged schema. **One stage = one worker = one branch = one PR.**
+1. Write the plan with the **`plan` skill**, in the staged schema: its research, its questions, the draft, and its review. Every question the run could raise is asked here, before the sign-off. Steps 2–5 are what that skill does for a staged plan; check that each was done. **One stage = one worker = one branch = one PR.**
 2. Slice it (`references/fan-out.md` → **Slicing rules**). Every stage has a `goal`, a `verification` that is a runnable command, and an `Owns:` line of file globs; concurrent stages have disjoint `Owns`. Files every stage only appends to go on one plan-level `Shared (append-only):` list. A purely mechanical stage may carry `Model: sonnet`.
 3. Order stages by dependency. A **merge-order edge** blocks the merge, not necessarily the development.
-4. **Pre-flight the slicing** (`references/fan-out.md` → **Pre-flight**), fix the plan until it passes, and flag for sign-off every stage whose `Owns` matches a sensitive path (`references/merge-gate.md`, condition 7: its PR will wait for the owner's yes) and every shared numbered registry. Then review the plan as the `plan` skill's **Review the draft** says, and re-run the pre-flight if a fix touched an `Owns`.
+4. **Pre-flight the slicing** (`references/fan-out.md` → **Pre-flight**), fix the plan until it passes, and flag for sign-off every stage whose `Owns` matches a sensitive path (`references/merge-gate.md`, condition 7: its PR waits for the owner's yes, unless the merge is approved in advance) and every shared numbered registry. The `plan` skill's **Review the draft** comes after this, once: do not repeat a review step 1 already ran on this slicing.
 5. **Write the acceptance criteria**: numbered, observable, derived from the requirements and not from the stages (`references/acceptance.md`).
-6. Present the plan **and the criteria** and **stop**: one `AskUserQuestion` for sign-off, an edit, or a cancel. In the same call ask whether merging needs a human, whether the report is published or handed over as a file (default: file), and propose the deadline: 2–3 hours per stage on the critical path, never below 8. Record the answers in the ledger. Spawn nothing until the plan is accepted.
+6. Present the plan **and the criteria** and **stop**: the `plan` skill's approval prompt (`plan` → `references/questions.md`, step 5) is the sign-off. It states how the run merges, that the report is handed over as a file, and the deadline (2–3 hours per stage on the critical path, never below 8), so approving it settles all three. Record them in the ledger, with the merges approved in advance. Spawn nothing until the plan is accepted.
 
 With `--dry-run`, print the fan-out table (slice, branch, owns, model, depends-on, verification), the pre-flight result and the criteria, then stop.
 
@@ -152,7 +153,7 @@ Every wake runs the same stateless cycle. **Never trust context; re-derive.** A 
 2. **Write back** every drifted row and log the drift, each line stamped with `date -u +%FT%TZ` (`references/ledger.md`).
 3. **Act on one thing per row**, the first that applies:
    - Worker `failed`, or silent past a timeout (`references/fan-out.md`) → respawn once; escalate on the second failure.
-   - PR body opens `Blocked:` → amend-respawn (`references/fan-out.md` → **Amending a slice's Owns**), never a message.
+   - PR body opens `Blocked:` on a file outside its `Owns` → amend-respawn (`references/fan-out.md` → **Amending a slice's Owns**), never a message. On anything else → answer it as "The plan answers first" says and send the answer template, or, when only the owner can, escalate with the question as a decision request (`references/merge-gate.md`, **Escalation**). Act once per question: log `#<pr> blocked: <question> answered | asked`, and leave a logged one alone until the worker pushes or the owner answers. No review round starts while the line is there.
    - PR conflicted → the worker gets the update template. The lead never resolves conflicts or pushes to a worker's branch.
    - Feedback not yet in the log, from people, or from a bot on a converged PR → `references/merge-gate.md` → **Feedback on the PR**.
    - Not converged, and no round logged for its head → start the next round now, whatever CI says.

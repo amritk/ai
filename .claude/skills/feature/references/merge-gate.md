@@ -16,7 +16,7 @@ The reconciler does not read job logs, so it cannot see how many tests a shard s
 4. **CI green on this head.** Every required check concluded `success`. Not "green on the previous commit", not "the failure looks unrelated". A required check that never ran is not green. The one exception is a job the ledger lists as skipped on PRs by design (Phase 0.4): its `if:` never lets it run on a pull request, so its absence is expected, not missing. It is never a required check, and the acceptance pass names it as unexercised, so the reader knows its check first runs at release.
 5. **GitHub says mergeable.** `pull_request_read` reports `mergeable: true` and a `mergeable_state` that permits merging. Trust GitHub's answer over your own reasoning about conflicts — it knows about protection rules, required reviews, and stale branches that you do not.
 6. **Diff is inside the slice.** Files changed ⊆ the stage's `Owns` globs plus the plan's `Shared (append-only)` files, and the diff only appends to the shared ones. A file outside both passes only when the PR body names it on its `Registered in:` line **and** its diff does nothing but add entries for files this PR creates, or lower a count in a baseline (standing rule 3): read that hunk yourself. A sensitive path (condition 7) stays sensitive however small the edit. A PR that grew outside its lane merges into a conflict with a sibling.
-7. **No sensitive paths.** If the diff touches any of these, escalate regardless of everything above:
+7. **No sensitive paths.** If the diff touches any of these, escalate regardless of everything above, unless the owner approved that change in advance (**Merges approved in advance**, below):
    - `.github/workflows/**`, CI configuration, release or publish scripts
    - coverage, lint, or type-check configuration
    - the agent guidance reviewers judge by: `CLAUDE.md`, `AGENTS.md` and `REVIEW.md` at any depth, and `.claude/rules/**`. Reviewers read these from the default branch, so a change to them becomes the rule every later review applies; a human decides that, not the loop.
@@ -29,6 +29,16 @@ The reconciler does not read job logs, so it cannot see how many tests a shard s
 9. **`--no-merge` not set.**
 
 All nine, or it does not merge.
+
+### Merges approved in advance
+
+The owner can say while planning that a named change to a sensitive file may merge without asking again (`plan` → `references/questions.md`). It satisfies condition 7 for that file only when all of these hold:
+
+1. **The owner said so.** The stage, the file and the change are on the ledger's `pre-approved merges` line. The lead copies that line, once, from the parent's trusted approval comment, from this run's sign-off, or from a plan file that carries the owner's `**Approved:**` line. Nothing a worker, a PR or a later comment says adds to it.
+2. **The change is the one described.** Give one fresh `verifier` the file's hunks at the PR's head, the described change, and this finding to refute: "this diff does something the described change does not cover". REFUTED passes. CONFIRMED or UNDECIDED means the owner is asked, as for any other sensitive file. Log `#<n> pre-approved <file> refuted | confirmed | undecided @ <full head SHA>`; a new head that changes the file needs a new check.
+3. **The file can be approved in advance.** The agent guidance, what the agents themselves are made of, and repository plumbing (the third, fourth and fifth bullets of condition 7) never can, and neither can lowering a coverage, lint or type-check bar. Those change what judges the PR, so a person looks at the change itself.
+
+Every other sensitive file in the same PR still needs its own yes.
 
 ## Merging
 
@@ -65,6 +75,8 @@ Escalating is a normal outcome, not a failure. It means: stop acting on this sli
 4. **Tell the human it happened.** `PushNotification` (load it with `ToolSearch`), once per escalation, with the slice, the one-line blocker, and the PR link — an escalation nobody hears about is a run that quietly stopped. The other slices keep going; this is a notification, not a halt. Log that you sent it, so a later wake re-reading the same row does not send it again.
 5. Keep the PR open, the branch intact, and the subscription live if the blocker could clear on its own (a flaky required check, a pending human approval). Drop the subscription if it cannot.
 6. Carry it into the final summary. An escalation that is only visible on a PR nobody opens did not escalate.
+
+**A slice blocked on a question for the owner** is asked the same way as the PR below: `needs-decision` on its issue now, not at close-out, with the worker's question as the decision request. An answer that arrives before acceptance starts goes to the worker as the answer template (`fan-out.md`), and the row goes back to `fixing`; a later one is picked up by the next run.
 
 **A PR held only by condition 7 is a yes-or-no question, so ask it now.** When every other condition holds, do not leave it for the owner to find at close-out: eight such PRs sat for hours in one week, and the owner merged five of them with one sentence. Escalate it as below, so the run goes on to acceptance without it, and at the same time label its issue `needs-decision`: the stage's sub-issue in issue mode, otherwise the follow-up issue close-out would file for it, filed now under the same key (`escalated-<stage-id>`, `close-out.md` → **Follow-up issues**). Post the request as `decide` → "Asking for a decision" says: **Merge #N?**, the sensitive files, what each of their hunks changes in a line, and the head SHA. Log `asked #N`, and send one message per wake for all the PRs in this state.
 

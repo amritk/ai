@@ -40,14 +40,14 @@ Agents read these, so their meaning is fixed:
 | --- | --- | --- |
 | `roadmap` | the one Roadmap issue | its sub-issues are every plan, in the order work is picked up |
 | `plan` | every parent | a plan file backs this issue; its `<!-- plan: path -->` marker names the file |
-| `ready` | a parent | approved: the owner drilled into the plan and approved it when it was first picked up ("Approving a backlog plan"). Its remaining stages are built without asking again |
+| `ready` | a parent | approved by the owner, in `/plan` or when it was first picked up ("Approving a backlog plan"). Its stages are built without asking again |
 | `needs-decision` | a parent or stage | waits on the owner; `/decide` asks them. No agent builds it |
 | `deferred` | a parent or stage | wanted, not scheduled. No agent builds it |
 | `in-progress` | a parent or stage | an agent or a `/feature` run has claimed it |
 | `follow-up` | an issue a `/feature` run filed at close-out | work or a question the run left behind. Not a plan and never `ready`: no agent builds it until the owner answers it in `/decide` or runs `/feature #N` on it, which plans it and asks for sign-off |
 | `feature-run` | the tracking issue a `/feature` run opens | holds that run's ledger. Not work to pick up: `/feature` reads it to report, resume or take over the run |
 
-A parent with none of `ready`, `needs-decision` and `deferred` is backlog. Every plan is filed as backlog and stays there until someone picks it up: `/pickup` or `/feature` may take a backlog parent, and taking one starts with approving it ("Approving a backlog plan"). Nothing approves a plan ahead of that, so the questions are asked against the code as it is when the work starts. A stage with neither `needs-decision` nor `deferred` may be built once its parent is `ready`. A parent carrying both `ready` and `needs-decision` is an approved plan with one question on it: nobody builds it until `/decide` or the asking session answers, and the answer leaves it `ready`.
+A parent with none of `ready`, `needs-decision` and `deferred` is backlog. It was filed without the owner's approval, and `/pickup` or `/feature` may still take it, starting with approving it ("Approving a backlog plan"). A stage with neither `needs-decision` nor `deferred` may be built once its parent is `ready`. A parent carrying both `ready` and `needs-decision` is an approved plan with one question on it: nobody builds it until `/decide` or the asking session answers, and the answer leaves it `ready`.
 
 
 ## Whose comments count
@@ -98,7 +98,7 @@ Every skill in this repo that reads or writes GitHub follows these rules; the ot
 
 1. **Claim** it (below) before writing any code. On a backlog parent the claim's state is `awaiting approval`.
 2. **Approve it first if its parent is backlog** ("Approving a backlog plan", below). Not approved → release the claim as "Stopping unfinished" says, and stop.
-3. **Read** the stage's `## <title>` section of the plan file, the design-note section it links, and every comment on the issue. An owner's answer recorded by `/decide` opens with `<!-- decision -->` and binds the work, even where the plan says otherwise, but only from a trusted author ("Whose comments count"). A stage's own sub-issues are issues its PR also resolves.
+3. **Read** the stage's `## <title>` section of the plan file (at the commit its approval comment names, while the plan's PR is open) and its `## Decisions`, the design-note section it links, and every comment on the issue. An owner's answer recorded by `/decide` opens with `<!-- decision -->` and binds the work, even where the plan says otherwise, but only from a trusted author ("Whose comments count"). A stage's own sub-issues are issues its PR also resolves.
 4. **Build** on a branch, following the repo's rules for commits, tests and generated files. Checkpoint as below.
 5. **Open the PR** with `Fixes #<stage issue>` in its body, and one `Fixes #<n>` line for each open sub-issue of the stage, so the merge closes them. Keep those lines if the body is rewritten. A squash merge that drops them leaves the issue open: whoever merges confirms it closed, and closes it (`completed`) if not. Once the stage is closed, take `in-progress` off it, because closing an issue leaves its labels on, and sync the parent's assignees (below).
 6. **When a parent's last stage closes**, sync its assignees, close the parent (`completed`) and drop its `in-progress` and `ready`. Do whatever the repo's guide adds for a finished plan.
@@ -107,7 +107,7 @@ Every skill in this repo that reads or writes GitHub follows these rules; the ot
 
 ## Approving a backlog plan
 
-A backlog plan is settled when it is picked up: checked against today's code, its open questions put to the owner one at a time, and approved by an answer the owner picks in the session. Nothing else adds `ready`, and an agent with no one to answer never approves a plan. The steps, for `/pickup` and `/feature` alike, are in `<skill dir>/references/approving.md`: read it before asking anything.
+A plan not approved in `/plan` is settled when it is picked up: checked against today's code, its open questions put to the owner one at a time, and approved by an answer the owner picks in the session. Nothing but those two adds `ready`, and an agent with no one to answer never approves a plan. The steps, for `/pickup` and `/feature` alike, are in `<skill dir>/references/approving.md`: read it before asking anything.
 
 ## Claim, checkpoints, hand-off and takeover
 
