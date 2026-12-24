@@ -165,7 +165,7 @@ Every wake runs the same stateless cycle. **Never trust context; re-derive.** A 
 4. **Advance the fan-out**: spawn any slice a merge unblocked. Rewrite the lead's title when a stage merged or escalated.
 5. **Check the clock.** Past the deadline, spawn nothing and start no new round: finish the rounds in flight, merge what passes its gate (an update before merging included), escalate the rest, and close out. Log the decision. Time when no session could run because the account's usage limit was reached does not count: log it and move the deadline by as much. The acceptance spawn is exempt.
 6. **Re-arm** before reporting: `delete_trigger` the pending check-in, then one `send_later` with the same text every time: `Check-in for /feature run <slug>, tracking issue #<n> on <owner/repo>: run the Phase 4 wake cycle.` It backs off **30 → 60 → 120 minutes** while nothing drifts and returns to 30 on any drift, capped at the shortest silence timeout running, and held at 30 while any PR's subscription was refused. One pending at a time.
-7. **End with one line** naming what the run waits on: `waiting on: #41 CI, #42 round 2 (worker), acceptance verdict`.
+7. **End with one line** naming what the run waits on: `waiting on: #41 CI, #42 round 2 (worker), acceptance verdict`. When it waits on the user, say what to do and link the place: the PR or issue, and any session other than this one as `[title](https://claude.ai/code/<session id>)`. Session links are for chat; on GitHub the repo's attribution rule decides.
 
 The loop ends when every slice is merged or escalated and acceptance has resolved.
 
