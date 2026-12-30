@@ -106,6 +106,7 @@ Every action the lead takes is guarded by a check that it has not already happen
 | say a PR is waiting on people | not already logged for that PR at that head SHA |
 | check a pre-approved merge (`merge-gate.md`) | no `#<n> pre-approved <file>` line already logged for that file at that head SHA; each pre-approved file is checked on its own |
 | answer or ask a worker's `Blocked:` question | no `#<pr> blocked: <question>` line already logged as `answered`, or as `asked` with no owner's answer since |
+| make a draft ready | the PR is still a draft, converged at its head, and no `#<pr> ready refused` in the log |
 | merge | PR still open, and gate re-evaluated at the current head |
 | check a merged tree instead of updating (`merge-gate.md`, update rule 3) | no `merged-tree check` already logged for that head and that base SHA |
 | tell a worker to update from the default branch | either the PR's turn to merge and one of the update rules in `merge-gate.md` holds, or `rerun refused` is logged or the red check has no run id, and this is the one merge that stands in for a red check's re-run at this head (any turn); and no update already logged for that base SHA |
