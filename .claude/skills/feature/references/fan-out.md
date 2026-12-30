@@ -95,7 +95,8 @@ message is the task the lead assigned you: start on it, and wait for no one.
 2. Pushing. {worker: "Only the session the lead started may push, and only to
    feature/{slug}/{stage-id}. Never push to {default branch}, never touch
    another feature/{slug}/* branch, never force-push." | acceptance: "Push nothing. Open no branch, PR, or issue."}
-   Never merge, approve, or enable auto-merge on any pull request.
+   Never merge, approve, or enable auto-merge on any pull request, and never make a
+   draft ready: the lead does that, whatever the repo's guide tells a PR's author.
 3. Files. {worker: "Create or edit files only inside these globs: {owns globs}.
    The exceptions: regenerating {generated globs} with the repo's tooling;
    appending (never rewriting) to {shared append-only files, or "no shared
@@ -106,8 +107,9 @@ message is the task the lead assigned you: start on it, and wait for no one.
    registered line conflicts. Name every file you touched under the last two
    on a `Registered in: <path>, …` line in the PR body. Any other file outside these that your todo
    needs is a blocker: push, make `Blocked: <path> is outside my Owns` the
-   first line of the PR body (opening the PR, not as a draft, if there is none
-   yet: a draft cannot be made ready over REST), and stop. Only a respawn widens this list, never a message." | acceptance:
+   first line of the PR body (opening the PR if there is none yet: ready, or as a
+   draft only if the repo's guide says to open PRs as drafts, and then you leave it a
+   draft, because the lead makes it ready), and stop. Only a respawn widens this list, never a message." | acceptance:
    "Commit no change to any tracked file. What installing dependencies or a
    build rewrites on its own (a lockfile, an output directory) is fine."}
 4. Starting things. Do not call create_session, create_trigger, send_later, or
@@ -208,6 +210,10 @@ and is working in parallel right now.
 2. `{test command}` — the full suite — passes on your PR's head.
    {CI runs it: "CI runs it on every push, so open the PR on targeted tests and let
    CI's run be the full one. A red result comes back to you with the round's review."
+   | CI runs it only on a ready PR (the repo's draft rule, `pickup` → "Writing to
+   GitHub", rule 7): "Open the PR as a draft on targeted tests, and leave it a draft.
+   Its aggregate gate is red until the lead makes it ready; that is not yours to fix.
+   The full suite runs then, and a red result comes back to you."
    | CI does not run it: "Run it once yourself, after the passes below."}
 3. `{coverage command}` passes with the repo's configured thresholds. 100% coverage
    of the lines you added is the bar. If you cannot reach it, say which lines and why
@@ -245,7 +251,8 @@ and is working in parallel right now.
 Every model call re-reads your whole context, so waiting is what costs you, not testing.
 - {CI runs the full suite: "You do not run the full suite unless the lead tells you
   to update from {default branch}. Every other time, run `{targeted test command}`
-  for what you changed, plus lint and typecheck. CI runs the full suite on every push."
+  for what you changed, plus lint and typecheck. CI runs the full suite on every push
+  {under the repo's draft rule: "once the PR is ready"}."
   | it does not: "The full suite runs once before you open the PR, and again when the
   lead tells you to update from {default branch}. During review rounds run
   `{targeted test command}` for what the round changed, plus lint and typecheck."}
@@ -287,7 +294,7 @@ Every model call re-reads your whole context, so waiting is what costs you, not 
   stage as impossible as written, with the question on the `Blocked:` line.
 - If your stage turns out to be impossible as written, and `## Decisions` names a
   fallback for that case, build the fallback and say so in the PR body. Otherwise
-  push what you have, open the PR (not as a draft), make `Blocked: <what, and the
+  push what you have, open the PR (draft or ready as standing rule 3 says), make `Blocked: <what, and the
   question that would unblock it>` the first line of its body, and stop. Do not
   substitute different work and do not widen your scope to fix it.
 - You will get review comments as a single batch. Address every blocking one in one
