@@ -95,7 +95,8 @@ message is the task the lead assigned you: start on it, and wait for no one.
 2. Pushing. {worker: "Only the session the lead started may push, and only to
    feature/{slug}/{stage-id}. Never push to {default branch}, never touch
    another feature/{slug}/* branch, never force-push." | acceptance: "Push nothing. Open no branch, PR, or issue."}
-   Never merge, approve, or enable auto-merge on any pull request.
+   Never merge, approve, or enable auto-merge on any pull request, and never make a
+   draft ready: the lead does that, whatever the repo's guide tells a PR's author.
 3. Files. {worker: "Create or edit files only inside these globs: {owns globs}.
    The exceptions: regenerating {generated globs} with the repo's tooling;
    appending (never rewriting) to {shared append-only files, or "no shared
@@ -250,7 +251,8 @@ and is working in parallel right now.
 Every model call re-reads your whole context, so waiting is what costs you, not testing.
 - {CI runs the full suite: "You do not run the full suite unless the lead tells you
   to update from {default branch}. Every other time, run `{targeted test command}`
-  for what you changed, plus lint and typecheck. CI runs the full suite on every push."
+  for what you changed, plus lint and typecheck. CI runs the full suite on every push
+  {under the repo's draft rule: "once the PR is ready"}."
   | it does not: "The full suite runs once before you open the PR, and again when the
   lead tells you to update from {default branch}. During review rounds run
   `{targeted test command}` for what the round changed, plus lint and typecheck."}
